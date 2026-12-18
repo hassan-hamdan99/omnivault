@@ -272,8 +272,9 @@ nenhuma, CBR não abre (avisa no console).
   `p1..p12` (desenhados no front) ou foto enviada. Excluir move a pasta para
   `data/profiles/_excluidos/<id>-<ts>` (nunca apaga) e não deixa remover o último perfil.
 - **`reading_manager.py`** — estado de leitura **por perfil** (toda função recebe
-  `pid`): `in_progress`, `read`, `queue`, `lists`, `ratings` e `daily` (páginas por dia,
-  base do mapa de atividade). Todas as funções que escrevem usam `@_locked` (RLock) e
+  `pid`): `in_progress`, `read`, `queue`, `lists`, `ratings`, `daily` (páginas por dia,
+  base do mapa de atividade) e `daily_items` (as mesmas páginas, por HQ: painel do dia).
+  Os dois são gravados em `update_progress`, pelo avanço em relação à última posição. Todas as funções que escrevem usam `@_locked` (RLock) e
   `_save` é atômico. Inclui `replace_state` (import de backup), `get_saved_page`
   (retomada sincronizada), `set_rating` e `get_stats`.
 - **`storage.py`** — `atomic_write(path, text)`: escreve num `.tmp` no mesmo
@@ -451,7 +452,8 @@ Aplica-se a `profiles.json`, `profiles/<id>/reading_state.json`, `config.json`,
                               "comics":[{"id":"<id>","name":"...","added":1719,
                                          "is_folder":true}]} },
   "ratings":     { "<id>": {"name":"...", "stars":4, "ts":1719, "parent":"<folder_id>"} },
-  "daily":       { "2026-10-31": 57 }
+  "daily":       { "2026-10-31": 57 },
+  "daily_items": { "2026-12-18": { "<id>": {"name":"...", "pages":7} } }
 }
 ```
 
@@ -494,11 +496,28 @@ Aplica-se a `profiles.json`, `profiles/<id>/reading_state.json`, `config.json`,
   `mimeType` (mostra `PDF` para arquivos sem extensão).
 - **Tooltip de hover**: mostra nome + total de páginas (`/api/comics/{id}/pages`,
   com cache em `_pageCache`) ou o progresso (`X / Y · Z%`) para HQs em andamento.
-  Só para HQs (cards `.card`), não para pastas.
+  Só para HQs (cards `.card`), não para pastas. `hideCardTip()` fecha o balão ao abrir o
+  menu de contexto, ao clicar e ao rolar.
 - **Toasts e diálogos** (`toast`, `confirmDialog`, `promptDialog`, `pickList`):
   substituem `alert/confirm/prompt` nativos por componentes estilizados.
-- **Ícones SVG** (`ICONS`, `ic()`, `hydrateIcons`): set próprio (estilo Feather),
-  injetados em placeholders `data-ic` e inline nos templates. Sem emojis na UI.
+- **Ícones SVG** (`ICONS`, `ic()`, `hydrateIcons`): um set só, de traço (estilo Feather),
+  injetado em placeholders `data-ic` e inline nos templates. Sem emojis na UI. As
+  ilustrações dos estados vazios (`ILLUS`) são as únicas multicoloridas.
+- **Tokens de estilo** em `:root`: raios `--r-s/--r-m/--r-l/--r-pill`, sombras `--sh-*`,
+  movimento `--ease/--spring/--t-fast/--t-med/--t-slow`, superfícies `--sf`/`--rs`.
+- **Padrões reutilizáveis**: `glide(ind,alvo)` (indicador que desliza em menu, abas e
+  segmentos), `undoable(msg,restore,commit)` (remoção otimista com "Desfazer"; grava
+  depois, `flushPending()` antes de ler o estado e no `pagehide`), `btnRun(btn,fn,…)`
+  (botão vira andamento e resultado), `showSkel()`/`clearSkel()` (esqueleto após 150 ms),
+  `showLoadError(oque,e,retry)`, `restoreBack()` (volta do leitor na mesma tela e
+  rolagem, via `sessionStorage cs_back`).
+- **Menu de contexto**: delegado no `document` (`CTX_SEL`; clique direito ou toque longo
+  de 550 ms), posicionado a partir do ponto do clique (`transform-origin`).
+- **Modo de seleção** (`startSelect`/`endSelect`/`selAll`, classe `body.selmode`): não
+  redesenha a grade; barra flutuante `#sel-bar`.
+- **Atividade de leitura** (`renderHeatmap`, `#act`): período em `localStorage
+  cs_act_range`; grade em CSS grid fluido (sem rolagem; dois blocos quando estreita);
+  `_actPick` → `_actDay` abre o painel do dia a partir de `daily_items`.
 - **Views** (`sw(v)`): Início (banner "Continuar lendo", prateleiras horizontais,
   atividade/heatmap), Bibliotecas (pastas + faixa da série `renderFolderStrip`),
   Andamento, Lidas (agrupadas por mês), Fila, Baixadas, Listas (coleções com mosaico) e
@@ -526,7 +545,14 @@ Aplica-se a `profiles.json`, `profiles/<id>/reading_state.json`, `config.json`,
   despachada pelo index quando o servidor volta.
 - **Deslize que acompanha o dedo**: `#peek-wrap` mostra a página vizinha; vira com
   >25% da largura ou flick >0,35 px/ms. Barra de progresso arrastável (`#prog-hit`).
-- **Fim da HQ** (`#fp`): nota em estrelas + cartão do próximo volume da pasta.
+- **Fim da HQ** (`#fp`): nota em estrelas + cartão do próximo volume da pasta, com uma
+  ação principal ("Ler a próxima").
+- **Controles**: barras sobre degradê, contador único (`#page-ctr`), setas posicionais
+  (`navBtn(side)`, invertem no modo mangá), miniatura ao arrastar a barra (`#prog-pv`),
+  elástico no zoom/arrasto (`clampPan(soft)`, `setZoom(…,soft)`, `snapBack()`) e dica das
+  zonas de toque na primeira vez (`localStorage cs_reader_hint`).
+- **Cache HTTP**: `reader.html` tem rota própria no servidor (`serve_reader`) com
+  `Cache-Control: no-cache`, como o index.
 
 ### `profile.js`
 Perfil ativo do aparelho (`localStorage cs_profile`) + wrapper de `fetch` que injeta

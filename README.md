@@ -76,14 +76,15 @@ continua no outro, na página exata.
 - **Capas automáticas** extraídas dos próprios arquivos, sem baixar tudo (CBZ por leitura
   parcial, PDF pelos primeiros MB). A capa de pasta é editável (recorte 2:3).
 - **Ordenar** (A→Z, data, tamanho, nota), **filtrar** (não lidas, em andamento, na fila,
-  com nota, baixadas), **agrupar séries** e **seleção em lote**.
+  com nota, baixadas), **agrupar séries** e **seleção em lote** (círculo em cada capa e
+  barra de ações embaixo).
 - **Faixa da série** ao entrar numa pasta: progresso, nota média e "Continuar série".
 - **Busca** por nome em todo o Drive e nas pastas locais (`/` ou `Ctrl+K` no PC).
 
 **Leitura**
 - **Leitor completo**: zoom (rodinha, pinça, duplo clique/toque), página que acompanha o
   dedo, teclado, **modo mangá** (direita→esquerda), **página dupla**, brilho/contraste,
-  tela cheia e barra de progresso arrastável.
+  tela cheia e barra de progresso arrastável, com **miniatura da página** ao arrastar.
 - **Retomada sincronizada** entre aparelhos ("Retomando da pág. X · Do início").
 - **Fim da HQ**: nota de 1 a 5 estrelas e atalho para o **próximo volume** da pasta.
 
@@ -91,7 +92,8 @@ continua no outro, na página exata.
 - **Perfis** estilo Netflix ("Quem está lendo?"): cada pessoa tem seu andamento, lidas,
   fila, listas, notas e atividade. A biblioteca é compartilhada.
 - **Início** com "Continuar lendo", prateleiras (fila, próximo da série, favoritas, lidos
-  recentemente) e **mapa de atividade**.
+  recentemente) e **mapa de atividade** com filtro de período; tocar num dia mostra as HQs
+  lidas nele e quantas páginas de cada.
 - **Andamento**, **Lidas** (agrupadas por mês), **Fila**, **Listas** (coleções) e
   **marcar pasta inteira como lida**.
 - **Backup**: exportar/importar progresso, fila e listas (JSON).
@@ -318,7 +320,8 @@ está em **[docs/GOOGLE_DRIVE.md](docs/GOOGLE_DRIVE.md)**. Resumo:
 | Voltar à biblioteca | `Esc` · botão | botão |
 
 No toque, a página acompanha o dedo; solte depois de ~¼ da tela (ou com um peteleco) para
-virar. A barra de progresso embaixo pode ser arrastada para pular de página.
+virar. A barra de progresso embaixo pode ser arrastada para pular de página, mostrando a
+miniatura da página de destino.
 
 ### Perfis
 - **Gerenciar perfis** (na tela "Quem está lendo?") cria, renomeia, troca o avatar (pronto
