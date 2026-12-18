@@ -33,6 +33,7 @@
   --bg:#0F1115;      /* Rich Black — fundo da app */
   --bg2:#171B22;     /* Gunmetal — surface */
   --sf:#1F2530;      /* Slate — cards/painéis/sidebar */
+  --rs:#2A3140;      /* elevado: menus, item ativo, botões secundários */
   --hover:#2A3342;   /* hover de superfícies */
   --bd:#303A49;      /* divisores/bordas */
   /* ── Texto ── */
@@ -184,13 +185,17 @@ main{padding:.2rem .9rem 2rem}
   padding:.8rem 0 .4rem}
 .tbar{display:flex;align-items:center;gap:.5rem;padding:.5rem 0 .1rem;flex-wrap:wrap}
 .ssel{background:var(--sf);border:1px solid var(--bd);color:var(--tx);
-  border-radius:var(--r-s);padding:.28rem .5rem;font-size:.78rem;
+  border-radius:var(--r-m);padding:0 .7rem;min-height:38px;font-size:.86rem;
   font-family:'Karla',sans-serif;cursor:pointer;outline:none}
-.tbtn2{background:none;border:1px solid var(--bd);border-radius:var(--r-s);
-  color:var(--mt);cursor:pointer;padding:.28rem .6rem;
-  font-size:.75rem;font-family:'Karla',sans-serif;transition:color .12s,border-color .12s;
+.tbtn2{background:none;border:1px solid var(--bd);border-radius:var(--r-m);
+  color:var(--tx2);cursor:pointer;padding:0 .8rem;min-height:38px;
+  font-size:.86rem;font-weight:500;font-family:'Karla',sans-serif;
+  transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast);
   white-space:nowrap}
-.tbtn2:hover,.tbtn2.on{color:var(--tx);border-color:var(--ac)}
+.tbtn2 .ico{color:var(--mt)}
+@media(hover:hover){.tbtn2:hover{color:var(--tx);border-color:var(--mt)}}
+.tbtn2.on{color:var(--tx);border-color:var(--ac);background:rgba(227,100,59,.1)}
+.tbtn2.on .ico{color:var(--ac)}
 .bcrumb{display:flex;align-items:center;gap:.15rem;padding:.5rem 0 .1rem;flex-wrap:wrap}
 .bcrumb button{background:none;border:none;color:var(--ac);cursor:pointer;
   font-size:.8rem;font-family:'Karla',sans-serif;padding:.15rem .3rem}
@@ -664,29 +669,52 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 
 /* ── Empty state ──────────────────────────────────────────────────────── */
 .empty{display:none;flex-direction:column;align-items:center;justify-content:center;
-  padding:3rem 1rem;color:var(--dm);text-align:center;gap:.5rem}
+  padding:3.5rem 1rem;color:var(--mt);text-align:center;gap:.5rem}
 .empty.on{display:flex}
-.empty svg{opacity:.3}
-.empty p{font-size:.83rem}
+.empty p{font-size:.92rem}
+.empty p b{display:block;color:var(--tx);font-size:1.05rem;font-weight:600;margin-bottom:.3rem}
+.emp-ill{width:56px;height:56px;margin-bottom:.6rem}
+.empty .sact{margin-top:.7rem}
 
 /* ── Context menu ─────────────────────────────────────────────────────── */
-#ctx{display:none;position:fixed;background:var(--sf);border:1px solid var(--bd);
-  border-radius:var(--r-m);box-shadow:0 4px 24px rgba(0,0,0,.5);
-  padding:.35rem 0;z-index:500;min-width:175px}
-#ctx.on{display:block}
-.ci{padding:.5rem 1rem;cursor:pointer;font-size:.83rem;
-  display:flex;align-items:center;transition:background .1s}
-.ci:hover{background:var(--bd)}
-.ci.danger{color:var(--err)}
-.csep{height:1px;background:var(--bd);margin:.3rem 0}
-#ctx-list-sub{display:none;position:absolute;left:100%;top:-1px;
-  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-m);
-  min-width:150px;box-shadow:0 4px 16px rgba(0,0,0,.4);
-  max-height:260px;overflow-y:auto}
+#ctx{display:none;position:fixed;background:var(--rs);border:1px solid var(--bd);
+  border-radius:var(--r-l);box-shadow:var(--sh-pop);
+  padding:5px;z-index:500;min-width:232px;max-width:calc(100vw - 16px);
+  max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
+#ctx.on{display:block;animation:ctxin .13s var(--ease) both}
+#ctx.on:not(.inl){overflow:visible}
+@keyframes ctxin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.ci{padding:0 .75rem;min-height:38px;cursor:pointer;font-size:.9rem;color:var(--tx);border-radius:var(--r-m);
+  display:flex;align-items:center;transition:background .1s;user-select:none;-webkit-user-select:none}
+.ci .ico{color:var(--mt)}
+.ci .ci-go{margin-left:auto;padding-left:.8rem}
+@media(hover:hover){.ci:hover{background:rgba(255,255,255,.07)}}
+.ci:active{background:rgba(255,255,255,.1)}
+.ci.danger,.ci.danger .ico{color:var(--err)}
+.csep{height:1px;background:var(--bd);margin:5px 8px}
+@media(hover:none){.ci{min-height:46px;font-size:.95rem}}
+/* Listas: no mouse abre ao lado (vira para a esquerda se não couber); no toque abre dentro do menu */
+#ctx-lists{position:relative;flex-wrap:wrap;padding-right:0}
+.ci-row{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;min-height:inherit;padding-right:.75rem}
+#ctx-list-sub{display:none;position:absolute;left:calc(100% + 2px);top:-6px;cursor:default;
+  background:var(--rs);border:1px solid var(--bd);border-radius:var(--r-l);padding:5px;
+  min-width:190px;box-shadow:var(--sh-pop);max-height:280px;overflow-y:auto}
+#ctx.flip #ctx-list-sub{left:auto;right:calc(100% + 2px)}
 #ctx-list-sub.on{display:block}
-.lsi{padding:.45rem .9rem;cursor:pointer;font-size:.8rem;transition:background .1s}
-.lsi:hover{background:var(--bd)}
-.lsi.new-list{color:var(--ac);border-top:1px solid var(--bd);margin-top:.2rem}
+#ctx.inl #ctx-list-sub{position:static;flex:0 0 100%;box-shadow:none;border:none;background:none;
+  padding:0 5px 4px 1.6rem;min-width:0;max-height:none}
+#ctx.inl #ctx-lists .ci-go{transition:transform var(--t-fast)}
+#ctx.inl #ctx-lists.open .ci-go{transform:rotate(90deg)}
+#ctx.inl #ctx-lists.open,#ctx.inl #ctx-lists.open:hover{background:none}
+.lsi{padding:0 .7rem;min-height:36px;display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem;
+  border-radius:var(--r-m);transition:background .1s}
+.lsi .ico{color:var(--ac)}
+.lsi .lsi-ck{width:14px;flex-shrink:0;line-height:0}
+@media(hover:hover){.lsi:hover{background:rgba(255,255,255,.07)}}
+.lsi:active{background:rgba(255,255,255,.1)}
+.lsi.new-list{color:var(--tx2)}
+.lsi.new-list .ico{color:var(--mt)}
+@media(hover:none){.lsi{min-height:44px}}
 
 /* ── Ajuda (botão "?" no topo + janela com abas) ─────────────────────────── */
 
@@ -723,7 +751,14 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 /* ── Modals ────────────────────────────────────────────────────────────── */
 .ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
   z-index:300;align-items:center;justify-content:center}
-.ov.on{display:flex}
+.ov.on{display:flex;animation:ovin .16s ease both}
+.ov.on>.modal{animation:mdin .2s var(--ease) both}
+.ov.out{animation:ovout .12s ease both}
+.ov.out>.modal{animation:mdout .12s ease both}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+@keyframes ovout{to{opacity:0}}
+@keyframes mdin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mdout{to{opacity:0;transform:scale(.98)}}
 .modal{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);
   width:min(480px,96vw);max-height:85vh;overflow-y:auto;padding:1.2rem}
 .mh{font-family:'Karla',sans-serif;font-size:1.05rem;font-weight:600;
@@ -735,18 +770,30 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .mcl:active{background:var(--hover)}
 @media(hover:none){.mcl{width:44px;height:44px;margin:-10px -12px -10px 0}}
 .srow{display:flex;align-items:center;justify-content:space-between;
-  padding:.5rem 0;border-bottom:1px solid var(--bd);gap:.5rem}
+  padding:.7rem 0;min-height:60px;border-bottom:1px solid var(--bd);gap:1rem}
 .srow:last-child{border-bottom:none}
-.srow label{font-size:.83rem;color:var(--mt)}
-.srow strong{font-size:.83rem;color:var(--tx)}
-.sact{background:var(--ac);border:none;color:#111;border-radius:var(--r-s);
-  padding:.35rem .75rem;cursor:pointer;font-family:'Karla',sans-serif;
-  font-size:.78rem;font-weight:600;transition:opacity .15s}
-.sact:hover{opacity:.85}
-.sact:disabled{opacity:.5;cursor:not-allowed}
-.cbar-w{height:4px;background:var(--bd);border-radius:2px;
+.srow label{font-size:.92rem;font-weight:600;color:var(--tx)}
+.srow strong{font-size:.92rem;font-weight:500;color:var(--tx2);font-variant-numeric:tabular-nums}
+/* Botões em três níveis. Primário (um por tela): .fb, .sact.pri, .dlg-btn.primary. Secundário: .sact,
+   .fb.sec, .tbtn2. Perigo: .dgr. Altura 38 px, 44 no toque. */
+.sact{background:var(--rs);border:1px solid var(--bd);color:var(--tx);border-radius:var(--r-m);
+  padding:0 .9rem;min-height:38px;cursor:pointer;font-family:'Karla',sans-serif;
+  font-size:.86rem;font-weight:600;white-space:nowrap;
+  transition:border-color var(--t-fast),background var(--t-fast),color var(--t-fast),transform var(--t-fast)}
+.sact .ico{color:var(--mt)}
+@media(hover:hover){.sact:hover{border-color:var(--mt)}}
+.sact:active{transform:scale(.97)}
+.sact:disabled{opacity:.55;cursor:default;transform:none}
+.sact.dgr{background:none;border-color:rgba(226,85,85,.4);color:var(--err)}
+.sact.dgr .ico{color:var(--err)}
+@media(hover:hover){.sact.dgr:hover{background:rgba(226,85,85,.12);border-color:var(--err)}}
+.sact.pri{background:var(--ac);border-color:var(--ac);color:#0F1115}
+.sact.pri .ico{color:#0F1115}
+@media(hover:hover){.sact.pri:hover{background:var(--ach);border-color:var(--ach)}}
+@media(hover:none){.sact,.fb,.tbtn2,.ssel,.dlg-btn{min-height:44px}}
+.cbar-w{display:block;width:120px;height:4px;background:var(--bd);border-radius:2px;
   width:80px;margin-top:.3rem;overflow:hidden}
-.cbar{height:100%;background:var(--ac);border-radius:2px;transition:width .3s}
+.cbar{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .3s}
 .stabs{display:flex;gap:.3rem;margin-bottom:1rem}
 .stab{background:none;border:1px solid var(--bd);color:var(--mt);
   border-radius:var(--r-s);padding:.28rem .7rem;cursor:pointer;
@@ -771,14 +818,18 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .adds{display:flex;flex-direction:column;gap:.5rem;
   border-top:1px solid var(--bd);padding-top:.75rem}
 .arow{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
-.fi{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-s);
-  padding:.35rem .6rem;color:var(--tx);font-family:'Karla',sans-serif;
-  font-size:.82rem;outline:none;flex:1;min-width:80px;transition:border-color .15s}
-.fi:focus{border-color:var(--acd)}
-.fb{background:var(--ac);border:none;color:#111;border-radius:var(--r-s);
-  padding:.35rem .7rem;cursor:pointer;font-family:'Karla',sans-serif;
-  font-size:.78rem;font-weight:600;white-space:nowrap}
-.fb.sec{background:var(--sf);border:1px solid var(--bd);color:var(--tx)}
+.fi{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-m);
+  padding:0 .75rem;min-height:38px;color:var(--tx);font-family:'Karla',sans-serif;
+  font-size:.9rem;outline:none;flex:1;min-width:80px;transition:border-color var(--t-fast)}
+.fi:focus{border-color:var(--ac)}
+@media(hover:none){.fi{min-height:44px}}
+.fb{background:var(--ac);border:1px solid var(--ac);color:#0F1115;border-radius:var(--r-m);
+  padding:0 .9rem;min-height:38px;cursor:pointer;font-family:'Karla',sans-serif;
+  font-size:.86rem;font-weight:600;white-space:nowrap;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast)}
+@media(hover:hover){.fb:hover{background:var(--ach);border-color:var(--ach)}}
+.fb:active{transform:scale(.97)}
+.fb.sec{background:var(--rs);border:1px solid var(--bd);color:var(--tx)}
+@media(hover:hover){.fb.sec:hover{background:var(--rs);border-color:var(--mt)}}
 #lbrow{display:none;margin-top:.4rem;border:1px solid var(--bd);
   border-radius:var(--r-m);overflow:hidden}
 #lbrow.on{display:block}
@@ -818,11 +869,27 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .abtn:hover{opacity:.85}
 
 /* ── Settings view ─────────────────────────────────────────────────────── */
+.sett{padding:1.6rem 1.6rem 3rem;max-width:1060px;margin:0 auto}
+.sett-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;align-items:start}
+@media(max-width:860px){.sett-cols{grid-template-columns:1fr}}
+.sett-col{display:flex;flex-direction:column;gap:1.1rem;min-width:0}
 .sett-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);
-  padding:1rem 1.2rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.6rem}
-.sett-card-title{font-family:'Karla',sans-serif;font-size:.78rem;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--mt);padding-bottom:.3rem;
+  padding:1.1rem 1.25rem .5rem;display:flex;flex-direction:column}
+.sett-card-title{font-size:1rem;font-weight:600;color:var(--tx);padding-bottom:.75rem;
   border-bottom:1px solid var(--bd)}
+.srow-t{flex:1;min-width:0}
+.srow-t b{display:block;font-size:.92rem;font-weight:600;color:var(--tx)}
+.srow-t span{display:block;font-size:.8rem;color:var(--mt);margin-top:.15rem;line-height:1.4}
+.srow-v{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.sett-adv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.35rem;min-height:44px;
+  font-size:.92rem;font-weight:600;color:var(--tx2)}
+.sett-adv summary::-webkit-details-marker{display:none}
+.sett-adv summary .ico{color:var(--mt);transition:transform var(--t-fast)}
+.sett-adv[open] summary .ico{transform:rotate(180deg)}
+.sett-adv .srow:last-child{border-bottom:none}
+.dstat{display:inline-flex;align-items:center;gap:.5rem;font-size:.92rem;font-weight:600;color:var(--tx)}
+.dstat i{width:8px;height:8px;border-radius:50%;background:var(--mt)}
+.dstat.on i{background:var(--success)}
 
 /* ── Home view ────────────────────────────────────────────────────────── */
 .home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:2rem}
@@ -852,33 +919,49 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .tab-offline{opacity:.55}
 
 /* ── Stats (modal) ─────────────────────────────────────────────────────── */
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem}
-.stat-box{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-m);
-  padding:.7rem .9rem;text-align:center}
-.stat-n{font-family:'Karla',sans-serif;font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ac)}
-.stat-l{font-size:.7rem;color:var(--mt);text-transform:uppercase;letter-spacing:.04em}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding:1rem 0 .9rem}
+.stat-box{min-width:0}
+.stat-n{font-family:'Karla',sans-serif;font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:600;color:var(--tx);line-height:1.15}
+.stat-l{font-size:.8rem;color:var(--mt);margin-top:.15rem}
 
 /* ── Series grouping ─────────────────────────────────────────────────── */
 .sg-label{font-size:.7rem;font-family:'Karla',sans-serif;font-weight:600;
   color:var(--mt);text-transform:uppercase;letter-spacing:.06em;
   grid-column:1/-1;padding-top:.4rem}
 
+/* ── Switch: o botão estica no toque e assenta com mola ───────────────── */
+.swt{position:relative;width:48px;height:28px;border-radius:var(--r-pill);border:none;padding:0;cursor:pointer;flex-shrink:0;
+  background:#3A4352;transition:background var(--t-med) ease}
+.swt::after{content:'';position:absolute;inset:-8px}       /* alvo de toque de 44 px */
+.swt-k{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);transform-origin:left center;
+  transition:transform var(--t-slow) var(--spring)}
+.swt[aria-checked="true"]{background:var(--ac)}
+.swt[aria-checked="true"] .swt-k{transform:translateX(20px);transform-origin:right center}
+.swt:active .swt-k{transform:scaleX(1.22)}
+.swt[aria-checked="true"]:active .swt-k{transform:translateX(20px) scaleX(1.22)}
+.swt:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
 /* ── Toasts ───────────────────────────────────────────────────────────── */
 #toast-wrap{position:fixed;bottom:1.1rem;left:50%;transform:translateX(-50%);
   z-index:1000;display:flex;flex-direction:column;gap:.5rem;align-items:center;
   pointer-events:none}
-.toast{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--blue);
-  color:var(--tx);padding:.7rem 1rem;border-radius:var(--r-m);font-size:.85rem;max-width:90vw;
-  box-shadow:0 8px 28px rgba(0,0,0,.5);animation:toastin .2s ease both}
-.toast.success{border-left-color:var(--success)}
-.toast.error{border-left-color:var(--err)}
+.toast{background:var(--rs);border:1px solid var(--bd);display:flex;align-items:center;gap:.6rem;
+  color:var(--tx);padding:.65rem .9rem;border-radius:var(--r-m);font-size:.9rem;max-width:min(92vw,520px);
+  box-shadow:var(--sh-pop);animation:toastin .2s var(--ease) both;pointer-events:auto}
+.toast>.ico{color:var(--blue);flex-shrink:0}
+.toast.success>.ico{color:var(--success)}
+.toast.error>.ico{color:var(--err)}
+.toast-a{background:none;border:none;border-left:1px solid var(--bd);margin:-.3rem -.4rem -.3rem .2rem;padding:.3rem .8rem;
+  color:var(--ac);font-family:'Karla',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;min-height:36px;white-space:nowrap}
+@media(hover:hover){.toast-a:hover{color:var(--ach)}}
 @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ── Diálogos (confirm/prompt) ────────────────────────────────────────── */
 .dlg-msg{font-size:.87rem;color:var(--tx2);line-height:1.55;white-space:pre-line}
 .dlg-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem}
-.dlg-btn{border:none;border-radius:var(--r-m);padding:.5rem 1.05rem;font-family:'Karla',sans-serif;
-  font-size:.83rem;font-weight:600;cursor:pointer;transition:opacity .15s,background .15s,border-color .15s}
+.dlg-btn{border:none;border-radius:var(--r-m);padding:0 1.1rem;min-height:40px;font-family:'Karla',sans-serif;
+  font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .15s,background .15s,border-color .15s}
 .dlg-btn.primary{background:var(--ac);color:#0F1115}
 .dlg-btn.primary:hover{background:var(--ach)}
 .dlg-btn.danger{background:var(--err);color:#fff}
@@ -971,7 +1054,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
 [tabindex]:focus-visible,.card:focus-visible,.fcrd:focus-visible,
 .ci:focus-visible,.chip:focus-visible,.lsi:focus-visible,.lbi:focus-visible{
   outline:2px solid var(--ac);outline-offset:2px;border-radius:var(--r-m)}
-.ci:focus{background:var(--bd);outline:none}
+.ci:focus{background:rgba(255,255,255,.07);outline:none}
 
 /* ── Animations ────────────────────────────────────────────────────────── */
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1041,9 +1124,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
 .zoomimg{position:fixed;z-index:2001;object-fit:cover;transform-origin:0 0;pointer-events:none;
   border-radius:var(--r-s);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 /* Estados vazios ilustrados */
-.emp-face{width:64px;height:64px;opacity:.55;margin-bottom:.3rem}
 .empty p{line-height:1.55;max-width:340px}
-@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind{transition:none}
+@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind,.swt-k{transition:none}#ctx.on,.ov.on,.ov.on>.modal,.ov.out,.ov.out>.modal,.toast{animation:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;
     transition-duration:.01ms!important}
 }
@@ -1096,23 +1178,25 @@ body{-webkit-tap-highlight-color:transparent}
 <div id="dlbar"></div>
 
 <div id="ctx">
-  <div class="ci" id="ctx-open"><span class="ico" data-ic="play"></span>Abrir</div>
-  <div class="ci" id="ctx-refresh-cover"><span class="ico" data-ic="refresh"></span>Atualizar capa</div>
-  <div class="ci" id="ctx-set-cover"><span class="ico" data-ic="image"></span>Alterar capa</div>
-  <div class="ci" id="ctx-folder-read" style="display:none"><span class="ico" data-ic="check"></span>Marcar pasta como lida</div>
-  <div class="ci" id="ctx-folder-unread" style="display:none"><span class="ico" data-ic="x"></span>Marcar pasta como não lida</div>
-  <div class="ci" id="ctx-dlf" style="display:none"><span class="ico" data-ic="download"></span>Baixar pasta no aparelho</div>
-  <div class="ci danger" id="ctx-dlfrm" style="display:none"><span class="ico" data-ic="trash"></span>Remover downloads da pasta</div>
+  <div class="ci" id="ctx-open"><span class="ico" data-ic="play" data-sz="16"></span>Abrir</div>
   <div class="csep"></div>
-  <div class="ci" id="ctx-lists" style="position:relative"><span class="ico" data-ic="tag"></span>Listas ▸
+  <div class="ci" id="ctx-qadd"><span class="ico" data-ic="list" data-sz="16"></span>Adicionar à fila</div>
+  <div class="ci" id="ctx-qrem" style="display:none"><span class="ico" data-ic="list" data-sz="16"></span>Tirar da fila</div>
+  <div class="ci" id="ctx-read"><span class="ico" data-ic="check" data-sz="16"></span>Marcar como lida</div>
+  <div class="ci" id="ctx-folder-read" style="display:none"><span class="ico" data-ic="check" data-sz="16"></span>Marcar pasta como lida</div>
+  <div class="ci" id="ctx-folder-unread" style="display:none"><span class="ico" data-ic="undo" data-sz="16"></span>Marcar pasta como não lida</div>
+  <div class="ci" id="ctx-rate"><span class="ico" data-ic="star" data-sz="16"></span>Avaliar</div>
+  <div class="csep"></div>
+  <div class="ci" id="ctx-lists"><span class="ci-row"><span class="ico" data-ic="tag" data-sz="16"></span>Adicionar a uma lista<span class="ci-go"><span class="ico" data-ic="chevronright" data-sz="14"></span></span></span>
     <div id="ctx-list-sub"></div></div>
-  <div class="ci" id="ctx-rate"><span class="ico" data-ic="star"></span>Avaliar</div>
-  <div class="ci" id="ctx-qadd"><span class="ico" data-ic="list"></span>Adicionar à Fila</div>
-  <div class="ci" id="ctx-qrem" style="display:none"><span class="ico" data-ic="x"></span>Remover da Fila</div>
-  <div class="ci" id="ctx-read"><span class="ico" data-ic="check"></span>Marcar como Lida</div>
-  <div class="ci" id="ctx-dl"><span class="ico" data-ic="download"></span>Baixar no aparelho</div>
-  <div class="ci danger" id="ctx-dlrm" style="display:none"><span class="ico" data-ic="trash"></span>Remover download</div>
-  <div class="ci danger" id="ctx-prem" style="display:none"><span class="ico" data-ic="trash"></span>Remover Progresso</div>
+  <div class="ci" id="ctx-refresh-cover"><span class="ico" data-ic="refresh" data-sz="16"></span>Atualizar capa</div>
+  <div class="ci" id="ctx-set-cover"><span class="ico" data-ic="image" data-sz="16"></span>Trocar capa</div>
+  <div class="ci" id="ctx-dl"><span class="ico" data-ic="download" data-sz="16"></span>Baixar neste aparelho</div>
+  <div class="ci" id="ctx-dlf" style="display:none"><span class="ico" data-ic="download" data-sz="16"></span>Baixar pasta neste aparelho</div>
+  <div class="csep"></div>
+  <div class="ci danger" id="ctx-dlrm" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover download</div>
+  <div class="ci danger" id="ctx-dlfrm" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover downloads da pasta</div>
+  <div class="ci danger" id="ctx-prem" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover progresso</div>
 </div>
 
 <!-- Folder manager modal -->
@@ -1444,25 +1528,21 @@ body{-webkit-tap-highlight-color:transparent}
     <button class="tbtn2" onclick="startSelect()"><span class="ico" data-ic="checksquare" data-sz="15"></span>Selecionar</button>
   </div>
   <div id="content"></div>
-  <div class="empty" id="empty">
-    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-    </svg><p>Nenhuma HQ encontrada.</p></div>
+  <div class="empty" id="empty"><p><b>Nenhuma HQ aqui</b>Esta pasta está vazia ou o filtro escondeu tudo.</p></div>
 </main></div>
 
 <!-- IN PROGRESS -->
 <div id="view-prog" style="display:none"><main>
   <div class="vhead"><h1 class="vh-t">Em andamento<span class="vh-n" id="pg-n"></span></h1></div>
   <div class="grid" id="pg-grid"></div>
-  <div class="empty on" id="pg-empty"><p>Nenhuma HQ em andamento.<br>Abra uma HQ na Biblioteca e ela aparece aqui.</p></div>
+  <div class="empty on" id="pg-empty"><p><b>Nada em andamento</b>Abra uma HQ e ela aparece aqui, na página em que você parou.</p><button class="sact" onclick="sw('lib')">Ir às Bibliotecas</button></div>
 </main></div>
 
 <!-- READ -->
 <div id="view-read" style="display:none"><main>
   <div class="vhead"><h1 class="vh-t">Lidas<span class="vh-n" id="rd-n"></span></h1></div>
   <div class="grid" id="rd-grid"></div>
-  <div class="empty on" id="rd-empty"><p>Nenhuma HQ lida ainda.<br>Ao terminar uma leitura, ela vem para cá.</p></div>
+  <div class="empty on" id="rd-empty"><p><b>Nenhuma HQ lida ainda</b>Ao terminar uma leitura, ela vem para cá.</p><button class="sact" onclick="sw('lib')">Ir às Bibliotecas</button></div>
 </main></div>
 
 <!-- QUEUE -->
@@ -1470,7 +1550,7 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="vhead"><h1 class="vh-t">Fila de leitura<span class="vh-n" id="qu-n"></span></h1></div>
   <div class="qnext" id="qu-next" style="display:none"></div>
   <div class="grid" id="qu-grid"></div>
-  <div class="empty on" id="qu-empty"><p>Sua fila está vazia.<br>Segure o toque (ou clique direito) numa HQ e escolha “Adicionar à Fila”.</p></div>
+  <div class="empty on" id="qu-empty"><p><b>Sua fila está vazia</b>Guarde aqui o que quer ler depois: segure o toque (ou clique direito) numa HQ e escolha “Adicionar à fila”.</p><button class="sact" onclick="sw('lib')">Ir às Bibliotecas</button></div>
 </main></div>
 
 <!-- OFFLINE / BAIXADAS -->
@@ -1479,88 +1559,81 @@ body{-webkit-tap-highlight-color:transparent}
   <div id="off-hint" style="display:none;font-size:.75rem;color:var(--mt);margin:-.3rem 0 .8rem">
     Estas HQs abrem mesmo sem conexão com o servidor. Para ler fora de casa, abra o app pelo ícone na tela de início.</div>
   <div class="grid" id="off-grid"></div>
-  <div class="empty on" id="off-empty"><p>Nenhuma HQ baixada.<br>
-    Segure o toque (ou clique direito) numa HQ e escolha “Baixar no aparelho”.</p></div>
+  <div class="empty on" id="off-empty"><p><b>Nenhuma HQ baixada</b>Para ler sem rede, segure o toque (ou clique direito) numa HQ e escolha “Baixar neste aparelho”.</p><button class="sact" onclick="sw('lib')">Ir às Bibliotecas</button></div>
 </main></div>
 
 <!-- LISTS -->
 <div id="view-lists" style="display:none"><main>
   <div id="lists-nav"></div>
   <div class="grid" id="list-grid"></div>
-  <div class="empty on" id="list-empty"><p>Nenhuma lista ainda.<br>Crie a primeira para juntar suas HQs favoritas, sagas ou leituras do momento.</p>
-    <button class="hban-btn" style="margin-top:.6rem" onclick="newListPrompt()">+ Nova lista</button></div>
+  <div class="empty on" id="list-empty"><p><b>Nenhuma lista ainda</b>Junte suas favoritas, sagas ou leituras do momento.</p>
+    <button class="sact pri" onclick="newListPrompt()"><span class="ico" data-ic="plus" data-sz="16"></span>Nova lista</button></div>
 </main></div>
 
 <!-- SETTINGS VIEW -->
-<div id="view-settings" style="display:none"><main style="padding:1.2rem 1.4rem;max-width:600px">
-  <div style="margin-bottom:1.5rem">
-    <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--tx);margin-bottom:.2rem">Configurações</div>
-    <div style="color:var(--mt);font-size:.82rem">Preferências e estado da app</div>
-  </div>
-  <div class="sett-card">
-    <div class="sett-card-title"><span class="ico" data-ic="cloud"></span>Google Drive</div>
-    <div class="srow"><label>Estado</label><span id="sv-drive-status"></span></div>
-    <div class="srow"><label>Conta</label>
-      <button class="sact" id="sv-drive-btn" onclick="driveAction()">...</button></div>
-  </div>
-  <div class="sett-card">
-    <div class="sett-card-title"><span class="ico" data-ic="hd"></span>Cache</div>
-    <div class="srow"><label>HQs em cache</label>
-      <div style="text-align:right">
-        <strong id="sv-sz">...</strong>
-        <div class="cbar-w" style="margin-top:.3rem"><div class="cbar" id="sv-bar" style="width:0"></div></div>
-      </div></div>
-    <div class="srow"><label>Capas</label><strong id="sv-cov">...</strong></div>
-    <div class="srow"><label>Limite</label><strong id="sv-max">15 GB</strong></div>
-    <div class="srow"><label>Liberar espaço</label>
-      <button class="sact" onclick="evictFromView(this)"><span class="ico" data-ic="trash"></span>Limpar</button></div>
-    <div class="srow"><label>Pré-gerar capas</label>
-      <button class="sact" id="sv-wu-btn" onclick="warmupFromView()"><span class="ico" data-ic="zap"></span>Warmup</button></div>
-  </div>
-  <div class="sett-card">
-    <div class="sett-card-title"><span class="ico" data-ic="download"></span>Neste aparelho (offline)</div>
-    <div class="srow"><label>HQs baixadas</label><strong id="sv-off">...</strong></div>
-    <div class="srow">
-      <div style="flex:1">
-        <div style="font-size:.83rem;color:var(--tx)">Baixar fila automaticamente</div>
-        <div style="font-size:.72rem;color:var(--mt);margin-top:.15rem">Tudo que entrar na Fila baixa neste aparelho; ao sair da fila, o download automático é liberado.</div>
-      </div>
-      <button class="sact" id="sv-autoq" onclick="toggleAutoQ()">...</button></div>
-    <div class="srow"><label>Gerenciar</label>
-      <button class="sact" onclick="sw('off')"><span class="ico" data-ic="download"></span>Ver baixadas</button></div>
-  </div>
-  <div class="sett-card">
-    <div class="sett-card-title"><span class="ico" data-ic="hd"></span>Backup</div>
-    <div class="srow"><label>Exportar progresso, fila e listas</label>
-      <button class="sact" onclick="exportState()"><span class="ico" data-ic="download"></span>Exportar</button></div>
-    <div class="srow"><label>Importar de um arquivo</label>
-      <label class="sact" style="cursor:pointer"><span class="ico" data-ic="arrowup"></span>Importar
-        <input type="file" accept="application/json" onchange="importState(this)" style="display:none" aria-label="Importar backup"></label></div>
-  </div>
-  <div class="sett-card">
-    <div class="sett-card-title"><span class="ico" data-ic="chart"></span>Estatísticas</div>
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-n" id="sv-st-read">0</div><div class="stat-l">Lidas</div></div>
-      <div class="stat-box"><div class="stat-n" id="sv-st-prog">0</div><div class="stat-l">Em andamento</div></div>
-      <div class="stat-box"><div class="stat-n" id="sv-st-week">0</div><div class="stat-l">Esta semana</div></div>
-      <div class="stat-box"><div class="stat-n" id="sv-st-month">0</div><div class="stat-l">Este mês</div></div>
+<div id="view-settings" style="display:none"><main class="sett">
+  <div class="vhead"><h1 class="vh-t">Configurações</h1></div>
+  <div class="sett-cols">
+   <div class="sett-col">
+    <div class="sett-card">
+      <div class="sett-card-title">Google Drive</div>
+      <div class="srow"><span id="sv-drive-status"></span>
+        <button class="sact" id="sv-drive-btn" onclick="driveAction()">...</button></div>
     </div>
-    <div class="srow" style="margin-top:.5rem"><label>Páginas rastreadas</label><strong id="sv-st-pages">0</strong></div>
-    <div class="srow"><label>Na fila</label><strong id="sv-st-q">0</strong></div>
-  </div>
-  <!-- Encerrar -->
-  <div class="sett-card" style="border-color:rgba(255,80,80,.2)">
-    <div class="sett-card-title" style="color:rgba(255,100,100,.7)"><span class="ico" data-ic="warn"></span>Encerrar App</div>
-    <div class="srow">
-      <div style="flex:1">
-        <div style="font-size:.83rem;color:var(--tx);margin-bottom:.2rem">Fechar Omnivault</div>
-        <div style="font-size:.75rem;color:var(--mt)">Encerra o servidor. O navegador ficará sem resposta.</div>
-      </div>
-      <button class="sact" onclick="confirmShutdown(this)"
-        style="background:rgba(255,60,60,.15);color:#ff6060;border:1px solid rgba(255,60,60,.3)">
-<span class="ico" data-ic="power"></span>Encerrar
-      </button>
+    <div class="sett-card">
+      <div class="sett-card-title">Neste aparelho</div>
+      <div class="srow">
+        <div class="srow-t"><b>Baixar a fila automaticamente</b>
+          <span>O que entrar na Fila é baixado aqui e liberado quando sair dela.</span></div>
+        <button class="swt" id="sv-autoq" role="switch" aria-checked="false" aria-label="Baixar a fila automaticamente" onclick="toggleAutoQ()"><span class="swt-k"></span></button></div>
+      <div class="srow"><label>HQs baixadas</label>
+        <span class="srow-v"><strong id="sv-off">...</strong>
+        <button class="sact" onclick="sw('off')">Ver baixadas</button></span></div>
     </div>
+    <div class="sett-card">
+      <div class="sett-card-title">Backup</div>
+      <div class="srow">
+        <div class="srow-t"><b>Progresso, fila e listas</b><span>Só deste perfil. Importar substitui o que existe.</span></div>
+        <span class="srow-v">
+        <button class="sact" id="sv-exp" onclick="exportState()"><span class="ico" data-ic="download" data-sz="16"></span>Exportar</button>
+        <label class="sact" style="cursor:pointer"><span class="ico" data-ic="upload" data-sz="16"></span>Importar
+          <input type="file" accept="application/json" onchange="importState(this)" style="display:none" aria-label="Importar backup"></label></span></div>
+    </div>
+   </div>
+   <div class="sett-col">
+    <div class="sett-card">
+      <div class="sett-card-title">Sua leitura</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-n" id="sv-st-read">0</div><div class="stat-l">lidas</div></div>
+        <div class="stat-box"><div class="stat-n" id="sv-st-prog">0</div><div class="stat-l">em andamento</div></div>
+        <div class="stat-box"><div class="stat-n" id="sv-st-week">0</div><div class="stat-l">esta semana</div></div>
+        <div class="stat-box"><div class="stat-n" id="sv-st-month">0</div><div class="stat-l">este mês</div></div>
+      </div>
+    </div>
+    <div class="sett-card">
+      <div class="sett-card-title">Armazenamento</div>
+      <div class="srow"><label>HQs em cache</label>
+        <span class="srow-v"><span class="cbar-w"><span class="cbar" id="sv-bar" style="width:0"></span></span>
+        <strong id="sv-sz">...</strong></span></div>
+      <div class="srow"><label>Capas</label><strong id="sv-cov">...</strong></div>
+      <details class="sett-adv">
+        <summary>Avançado<span class="ico" data-ic="chevrondown" data-sz="15"></span></summary>
+        <div class="srow">
+          <div class="srow-t"><b>Limpar o cache de HQs</b><span>Apaga as cópias temporárias dos arquivos do Drive. Elas voltam a ser baixadas ao abrir.</span></div>
+          <button class="sact" onclick="evictFromView(this)">Limpar</button></div>
+        <div class="srow">
+          <div class="srow-t"><b>Pré-gerar capas</b><span>Adianta as capas de todas as pastas, para a biblioteca abrir sem esperar.</span></div>
+          <button class="sact" id="sv-wu-btn" onclick="warmupFromView()">Pré-gerar</button></div>
+      </details>
+    </div>
+    <div class="sett-card">
+      <div class="sett-card-title">Servidor</div>
+      <div class="srow">
+        <div class="srow-t"><b>Desligar o Omnivault</b><span>Para em todos os aparelhos até ser aberto de novo no PC.</span></div>
+        <button class="sact dgr" onclick="confirmShutdown(this)"><span class="ico" data-ic="power" data-sz="16"></span>Desligar</button>
+      </div>
+    </div>
+   </div>
   </div>
 </main></div>
 
@@ -2113,8 +2186,8 @@ function driveConnect(ev){
 }
 async function driveAction(){
   if(driveConnected){
-    const btn=document.getElementById('drive-action-btn');
-    btn.textContent='Desconectando...';btn.disabled=true;
+    const btn=document.getElementById('drive-action-btn')||document.getElementById('sv-drive-btn');
+    btn.textContent='Desconectando…';btn.disabled=true;
     await fetch('/auth/logout',{method:'POST'});
     driveConnected=false;
     renderTabs();updateDriveStatus();updateDriveSV();
@@ -2130,16 +2203,14 @@ async function loadSettingsView(){
   loadOffRow();
   try{
     const[d,s]=await Promise.all([api('/api/cache/status'),api('/api/stats')]);
-    document.getElementById('sv-sz').textContent=`${d.comics_gb} / ${d.max_gb} GB`;
-    document.getElementById('sv-max').textContent=`${d.max_gb} GB`;
-    document.getElementById('sv-cov').textContent=`${d.covers_cached} HQs · ${d.main_covers_cached} pastas`;
+    const gb=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
+    document.getElementById('sv-sz').textContent=`${gb(d.comics_gb)} de ${gb(d.max_gb)} GB`;
+    document.getElementById('sv-cov').textContent=`${d.covers_cached.toLocaleString('pt-BR')} HQs · ${d.main_covers_cached.toLocaleString('pt-BR')} pastas`;
     document.getElementById('sv-bar').style.width=Math.min(100,Math.round(d.comics_gb/d.max_gb*100))+'%';
     document.getElementById('sv-st-read').textContent=s.total_read;
     document.getElementById('sv-st-prog').textContent=s.total_in_progress;
     document.getElementById('sv-st-week').textContent=s.read_this_week;
     document.getElementById('sv-st-month').textContent=s.read_this_month;
-    document.getElementById('sv-st-pages').textContent=s.pages_tracked;
-    document.getElementById('sv-st-q').textContent=s.total_queue;
   }catch(e){console.warn('[settings]',e)}
 }
 function updateDriveSV(){
@@ -2147,11 +2218,11 @@ function updateDriveSV(){
   const b=document.getElementById('sv-drive-btn');
   if(!s||!b)return;
   if(driveConnected){
-    s.innerHTML='<span style="color:var(--success);font-weight:600">● Conectado</span>';
-    b.textContent='Desconectar';b.style.background='var(--bd)';
+    s.innerHTML='<span class="dstat on"><i></i>Conectado</span>';
+    b.textContent='Desconectar';b.classList.remove('pri');
   }else{
-    s.innerHTML='<span style="color:var(--mt)">● Não ligado</span>';
-    b.textContent='Conectar Google Drive';b.style.background='var(--ac)';
+    s.innerHTML='<span class="dstat"><i></i>Não conectado</span>';
+    b.textContent='Conectar';b.classList.add('pri');
   }
 }
 async function exportState(){
@@ -2180,16 +2251,16 @@ async function importState(input){
   input.value='';
 }
 async function evictFromView(btn){
-  if(btn){btn.innerHTML=ic('trash')+' Limpando...';btn.disabled=true;}
+  if(btn){btn.textContent='Limpando…';btn.disabled=true;}
   await fetch('/api/cache/evict',{method:'POST'});
   await loadSettingsView();
-  if(btn){btn.innerHTML=ic('trash')+' Limpar';btn.disabled=false;}
+  if(btn){btn.textContent='Limpar';btn.disabled=false;}
 }
 async function warmupFromView(){
   const b=document.getElementById('sv-wu-btn');
-  b.innerHTML=ic('zap')+' Gerando...';b.style.opacity='.6';b.disabled=true;
+  b.textContent='Gerando…';b.disabled=true;
   await fetch('/api/warmup',{method:'POST'});
-  setTimeout(()=>{b.innerHTML=ic('zap')+' Warmup';b.style.opacity='1';b.disabled=false},3000);
+  setTimeout(()=>{b.textContent='Pré-gerar';b.disabled=false},3000);
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
@@ -2251,6 +2322,7 @@ function sbIndicator(instant){
 }
 window.addEventListener('resize',()=>sbIndicator(true));
 document.getElementById('sb-nav').addEventListener('scroll',()=>sbIndicator(true),{passive:true});
+requestAnimationFrame(()=>sbIndicator(true));
 
 // ── Root tabs ──────────────────────────────────────────────────────────────────
 function renderTabs(){
@@ -2756,7 +2828,7 @@ function showList(lid){
       meta:parts.join(' · '),plan,acts});
   grid.style.display='';
   if(!items.length){grid.innerHTML=`<div style="grid-column:1/-1;color:var(--mt);font-size:.85rem;padding:1rem 0">
-    Lista vazia. Segure o toque (ou clique direito) numa HQ e escolha “Listas ▸”.</div>`;return}
+    Lista vazia. Segure o toque (ou clique direito) numa HQ e escolha “Adicionar a uma lista”.</div>`;return}
   grid.innerHTML=items.map(c=>{
     if(c.is_folder){
       return `<div class="fcrd" data-type="folder" title="${ea(c.name)}">
@@ -2920,8 +2992,26 @@ function showCtx(x,y,el){
   document.getElementById('ctx-prem').style.display=(!isFolder&&ip)?'flex':'none';
   buildListsSubmenu();
   const ctx=document.getElementById('ctx');
-  ctx.style.left=Math.min(x,window.innerWidth-200)+'px';
-  ctx.style.top=Math.min(y,window.innerHeight-360)+'px';
+  // Separadores: some o que ficaria no começo, no fim ou dobrado
+  let prevItem=false,lastSep=null;
+  [...ctx.children].forEach(c=>{
+    if(c.classList.contains('csep')){c.style.display=prevItem?'':'none';if(prevItem)lastSep=c;prevItem=false;}
+    else if(c.style.display!=='none'){prevItem=true;lastSep=null;}
+  });
+  if(lastSep)lastSep.style.display='none';
+  // Posição: mede o menu de verdade, vira para o lado/para cima se não couber e
+  // cresce a partir do ponto do clique (transform-origin)
+  const inl=matchMedia('(hover:none)').matches||window.innerWidth<560;
+  ctx.classList.toggle('inl',inl);
+  document.getElementById('ctx-lists').classList.remove('open');
+  ctx.classList.remove('on');ctx.style.visibility='hidden';ctx.style.display='block';
+  const w=ctx.offsetWidth,h=ctx.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,M=8;
+  const fx=x+w>vw-M,fy=y+h>vh-M;
+  const L=Math.max(M,Math.min(fx?x-w:x,vw-w-M)),T=Math.max(M,Math.min(fy?y-h:y,vh-h-M));
+  ctx.style.left=L+'px';ctx.style.top=T+'px';
+  ctx.style.transformOrigin=`${Math.round(Math.max(0,Math.min(w,x-L)))}px ${Math.round(Math.max(0,Math.min(h,y-T)))}px`;
+  ctx.classList.toggle('flip',L+w+200>vw-M);
+  ctx.style.display='';ctx.style.visibility='';
   ctx.classList.add('on');
   // Acessibilidade: menu navegável por teclado.
   ctx.setAttribute('role','menu');
@@ -2943,25 +3033,33 @@ function buildListsSubmenu(){
   const entries=Object.entries(userLists);
   let h=entries.map(([id,l])=>{
     const inList=l.comics?.some(c=>c.id===ctxTarget?.id);
-    return `<div class="lsi" onclick="ctxAddToList('${id}')">${inList?'✓ ':''} ${esc(l.name)}</div>`;
+    return `<div class="lsi" onclick="ctxAddToList('${id}')"><span class="lsi-ck">${inList?ic('check',14):''}</span>${esc(l.name)}</div>`;
   }).join('');
-  h+=`<div class="lsi new-list" onclick="ctxNewList()">${ic('plus',13)} Nova lista</div>`;
+  h+=`<div class="lsi new-list" onclick="ctxNewList()"><span class="lsi-ck">${ic('plus',14)}</span>Nova lista</div>`;
   sub.innerHTML=h;
 }
+const ctxInline=()=>document.getElementById('ctx').classList.contains('inl');
 document.getElementById('ctx-lists').addEventListener('mouseenter',()=>{
-  document.getElementById('ctx-list-sub').classList.add('on');
+  if(!ctxInline())document.getElementById('ctx-list-sub').classList.add('on');
 });
 // Toque/clique também abre o submenu (hover não existe no iPad/iPhone)
 document.getElementById('ctx-lists').addEventListener('click',e=>{
   if(e.target.closest('#ctx-list-sub'))return;   // clique num item da lista segue normal
-  document.getElementById('ctx-list-sub').classList.toggle('on');
+  e.stopPropagation();
+  const on=document.getElementById('ctx-list-sub').classList.toggle('on');
+  document.getElementById('ctx-lists').classList.toggle('open',on);
+  if(ctxInline()){   // o menu cresceu: se passou da tela, sobe o que faltar
+    const ctx=document.getElementById('ctx'),r=ctx.getBoundingClientRect();
+    if(r.bottom>window.innerHeight-8)ctx.style.top=Math.max(8,window.innerHeight-8-r.height)+'px';
+  }
 });
 document.getElementById('ctx-lists').addEventListener('mouseleave',e=>{
+  if(ctxInline())return;
   if(!e.relatedTarget?.closest('#ctx-list-sub'))
     document.getElementById('ctx-list-sub').classList.remove('on');
 });
 document.getElementById('ctx-list-sub').addEventListener('mouseleave',()=>{
-  document.getElementById('ctx-list-sub').classList.remove('on');
+  if(!ctxInline())document.getElementById('ctx-list-sub').classList.remove('on');
 });
 async function ctxAddToList(lid){
   if(!ctxTarget)return;
@@ -3263,7 +3361,7 @@ const HELP=[
   <h4>Menu de opções</h4>
   <p><b>PC:</b> clique com o botão direito. <b>iPad/celular:</b> segure o dedo sobre a capa.</p>
   <table class="hlp-tbl"><tr><th>Em uma HQ</th><th></th></tr>
-   <tr><td>Listas ▸</td><td>Adiciona ou tira de uma lista</td></tr>
+   <tr><td>Adicionar a uma lista</td><td>Adiciona ou tira de uma lista (as que já contêm a HQ aparecem marcadas)</td></tr>
    <tr><td>Avaliar</td><td>Dá uma nota de 1 a 5 estrelas</td></tr>
    <tr><td>Fila</td><td>Coloca (ou tira) da fila “ler a seguir”</td></tr>
    <tr><td>Marcar como lida</td><td>Manda para Lidas sem abrir</td></tr>
@@ -3302,7 +3400,7 @@ const HELP=[
    <tr><td>Em andamento</td><td>Tudo que você começou e não terminou.</td></tr>
    <tr><td>Lidas</td><td>O que você terminou, agrupado por mês.</td></tr>
    <tr><td>Fila</td><td>Sua lista de “ler a seguir”, com a próxima em destaque.</td></tr>
-   <tr><td>Listas</td><td>Coleções suas (ex.: “Arcos da Marvel”). Crie em <b>+ Nova lista</b> e adicione HQs ou pastas pelo menu <b>Listas ▸</b>.</td></tr>
+   <tr><td>Listas</td><td>Coleções suas (ex.: “Arcos da Marvel”). Crie em <b>+ Nova lista</b> e adicione HQs ou pastas pelo menu <b>Adicionar a uma lista</b>.</td></tr>
    <tr><td>Baixadas</td><td>HQs guardadas no aparelho para ler sem rede (veja a aba iPad e celular).</td></tr></table>
   <h4>Notas</h4>
   <p>Dê estrelas no fim da leitura ou pelo menu <b>Avaliar</b>. HQs com nota 4 ou mais aparecem em
@@ -3637,8 +3735,7 @@ function loadOffRow(){
     :'Nenhuma';
   const b=document.getElementById('sv-autoq');
   if(b){
-    b.textContent=autoQOn()?'Ativado':'Desativado';
-    b.style.background=autoQOn()?'var(--ac)':'';
+    b.setAttribute('aria-checked',autoQOn()?'true':'false');
   }
 }
 
@@ -3648,9 +3745,9 @@ function toggleAutoQ(){
   localStorage.setItem('cs_autoq',autoQOn()?'0':'1');
   loadOffRow();
   if(autoQOn()){
-    toast('Fila será baixada automaticamente neste aparelho.','success');
+    toast('A fila passa a ser baixada neste aparelho.','success');
     autoQueueSync();
-  }else toast('Auto-download da fila desativado.','info');
+  }else toast('A fila deixa de ser baixada neste aparelho.','info');
 }
 // Alinha os downloads deste aparelho com a fila do servidor:
 // entra na fila → baixa; saiu da fila (lida/removida) → libera, MAS só se o
@@ -3894,13 +3991,22 @@ const enc=s=>encodeURIComponent(s);
 const api=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 
 // ── Toasts & diálogos (substituem alert/confirm/prompt nativos) ─────────────────
-function toast(msg,type='info'){
+// opts.action={label,fn}: botão no aviso (ex.: Desfazer); opts.ms: tempo na tela
+function toast(msg,type='info',opts){
   let w=document.getElementById('toast-wrap');
-  if(!w){w=document.createElement('div');w.id='toast-wrap';document.body.appendChild(w);}
-  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  if(!w){w=document.createElement('div');w.id='toast-wrap';w.setAttribute('role','status');document.body.appendChild(w);}
+  const t=document.createElement('div');t.className='toast '+type;
+  t.innerHTML=ic(type==='success'?'check':type==='error'?'alert':'info',17);
+  const m=document.createElement('span');m.textContent=msg;t.appendChild(m);
+  const bye=()=>{if(!t.isConnected)return;t.style.transition='opacity .25s';t.style.opacity='0';setTimeout(()=>t.remove(),250);};
+  if(opts&&opts.action){
+    const b=document.createElement('button');b.type='button';b.className='toast-a';b.textContent=opts.action.label;
+    b.onclick=()=>{t.remove();opts.action.fn();};t.appendChild(b);
+  }
+  while(w.children.length>2)w.firstChild.remove();
   w.appendChild(t);
-  setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';
-    setTimeout(()=>t.remove(),300);},3200);
+  setTimeout(bye,(opts&&opts.ms)||(opts&&opts.action?5500:3200));
+  return t;
 }
 function _dialog(build){
   return new Promise(resolve=>{
@@ -3909,8 +4015,10 @@ function _dialog(build){
     modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
     modal.style.width='min(380px,94vw)';ov.appendChild(modal);
     let done=false;
-    function close(val){if(done)return;done=true;ov.remove();
-      document.removeEventListener('keydown',onKey);resolve(val);}
+    function close(val){if(done)return;done=true;
+      document.removeEventListener('keydown',onKey);resolve(val);
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){ov.remove();return;}
+      ov.classList.add('out');setTimeout(()=>ov.remove(),120);}
     function onKey(e){if(e.key==='Escape')close(null);}
     document.addEventListener('keydown',onKey);
     ov.addEventListener('click',e=>{if(e.target===ov)close(null);});
@@ -4020,10 +4128,12 @@ const ICONS={
 function ic(name,sz=16){
   return `<svg class="ico" aria-hidden="true" focusable="false" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sz>=16?1.75:2}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;
 }
-// Estados vazios: rostinho no estilo dos avatares (cinza, sem cor)
+// Estados vazios: ilustração multicolorida (as do icons_reference.html) em 56 px
+const ILLUS={'lib':'<path fill="#E3643B" d="M3.5 5.25A1.75 1.75 0 0 1 5.25 3.5h2.5v16.75h-2.5a1.75 1.75 0 0 1-1.75-1.75V5.25Z"/><path fill="#46617A" d="M8.75 3.5h3.5v16.75h-3.5V3.5Z"/><path fill="#E8A13A" d="M14 3.5h2.75A1.75 1.75 0 0 1 18.5 5.25v13.25A1.75 1.75 0 0 1 16.75 20.25H14V3.5Z"/><path fill="#EDE4D3" d="M17.5 3.5h2.25A1.75 1.75 0 0 1 21.5 5.25v13.5A1.75 1.75 0 0 1 19.75 20.5H17.5V3.5Z"/><path fill="#171B22" d="M18.75 6.25h1.25v11.5h-1.25V6.25Z"/>', 'prog':'<circle cx="12" cy="12" r="8.5" fill="none" stroke="#EDE4D3" stroke-width="2.25"/><path fill="#46617A" d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5H12V4.5Z"/><path fill="#E8A13A" d="M12 5.75h1.5v6.5H12z"/><path fill="#E3643B" d="m12.5 11.5 4.2 2.43-.75 1.3-4.2-2.43.75-1.3Z"/><circle cx="12" cy="12" r="1.5" fill="#EDE4D3"/>', 'read':'<path fill="#46617A" d="m9.25 18.25-5.5-5.5 2.12-2.12 3.38 3.37 8.88-8.87 2.12 2.12-11 11Z"/><path fill="#EDE4D3" d="m9.25 16.13-4.44-4.44 1.06-1.06 3.38 3.37 8.88-8.87 1.06 1.06-9.94 9.94Z"/>', 'queue':'<rect x="3" y="5" width="3" height="2.5" rx="1" fill="#E3643B"/><rect x="8" y="5" width="13" height="2.5" rx="1.25" fill="#EDE4D3"/><rect x="3" y="10.75" width="3" height="2.5" rx="1" fill="#46617A"/><rect x="8" y="10.75" width="13" height="2.5" rx="1.25" fill="#EDE4D3"/><rect x="3" y="16.5" width="3" height="2.5" rx="1" fill="#E8A13A"/><rect x="8" y="16.5" width="13" height="2.5" rx="1.25" fill="#EDE4D3"/>', 'off':'<path fill="#46617A" d="M10.5 3h3v9.13l2.72-2.72 2.12 2.12L12 17.87l-6.34-6.34 2.12-2.12 2.72 2.72V3Z"/><path fill="#EDE4D3" d="M4 16.5h3v2h10v-2h3v3.25A1.25 1.25 0 0 1 18.75 21h-13.5A1.25 1.25 0 0 1 4 19.75V16.5Z"/><path fill="#EDE4D3" d="M11 3h2v9.5h-2V3Z"/>', 'lists':'<path fill="#EDE4D3" d="M12 2.75 20 5.5v6.15c0 4.9-3.03 8.15-8 9.6-4.97-1.45-8-4.7-8-9.6V5.5l8-2.75Z"/><path fill="#46617A" d="M12 5.1 17.5 7v4.55c0 3.45-1.94 5.92-5.5 7.15-3.56-1.23-5.5-3.7-5.5-7.15V7L12 5.1Z"/><path fill="#EDE4D3" d="M9.25 9h5.5v1.5h-5.5V9Zm0 3h5.5v1.5h-5.5V12Z"/>'};
+const ILLUS_OF={'empty':'lib','pg-empty':'prog','rd-empty':'read','qu-empty':'queue','off-empty':'off','list-empty':'lists'};
 document.querySelectorAll('.empty').forEach(e=>{
-  if(e.querySelector('svg'))return;
-  e.insertAdjacentHTML('afterbegin','<svg class="emp-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="35" cy="43" r="5.5" fill="currentColor"/><circle cx="65" cy="43" r="5.5" fill="currentColor"/><path d="M36 66q14-8 28 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>');
+  const k=ILLUS_OF[e.id];if(!k||e.querySelector('.emp-ill'))return;
+  e.insertAdjacentHTML('afterbegin',`<svg class="emp-ill" viewBox="0 0 24 24" aria-hidden="true">${ILLUS[k]}</svg>`);
 });
 function hydrateIcons(root){
   (root||document).querySelectorAll('[data-ic]').forEach(el=>{
