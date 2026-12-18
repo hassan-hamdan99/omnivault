@@ -194,6 +194,13 @@ def test_static_shell(client, path):
     assert client.get(path).status_code == 200
 
 
+@pytest.mark.parametrize("path", ["/", "/reader.html", "/reader.html?id=x&name=y"])
+def test_pages_are_never_served_stale(client, path):
+    r = client.get(path)
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "no-cache" in r.headers["cache-control"]
+
+
 def test_drive_without_credentials_shows_onboarding(client):
     assert client.get("/auth/status").json()["authenticated"] is False
     r = client.get("/auth/login", follow_redirects=False)

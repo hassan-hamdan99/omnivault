@@ -982,6 +982,16 @@ def serve_index():
         },
     )
 
+@app.get("/reader.html", include_in_schema=False)
+def serve_reader():
+    """O leitor também muda a cada versão: sem Cache-Control o navegador decide sozinho
+    por quanto tempo reutiliza a cópia antiga. no-cache = pode guardar, mas confere antes de usar."""
+    return FileResponse(
+        str(STATIC_DIR / "reader.html"),
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"},
+    )
+
 app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
 
 if __name__ == "__main__":
