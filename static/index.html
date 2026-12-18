@@ -169,10 +169,32 @@ header{position:sticky;top:0;z-index:100;background:rgba(15,17,21,.95);
   pointer-events:none;opacity:0;transition:transform var(--t-med) var(--ease)}
 
 /* ── Batch select bar ─────────────────────────────────────────────────── */
-#sel-bar{display:none;align-items:center;gap:.5rem;padding:.5rem 1rem;
-  background:var(--sf);border-bottom:1px solid var(--bd)}
-#sel-bar.on{display:flex}
-#sel-count{color:var(--mt);font-size:.82rem;flex:1}
+/* Flutua embaixo (perto da mão no iPad) e não empurra a grade ao aparecer */
+#sel-bar{display:none;position:fixed;left:220px;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;
+  margin:0 auto;width:fit-content;max-width:calc(100% - 244px);align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .5rem .5rem 1.1rem;background:var(--rs);border:1px solid var(--bd);border-radius:var(--r-l);
+  box-shadow:var(--sh-pop)}
+#sel-bar.on{display:flex;animation:selin var(--t-slow) var(--spring) both}
+@keyframes selin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#sel-count{color:var(--tx);font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;margin-right:.4rem}
+#sel-bar .sact{background:var(--sf)}
+@media(max-width:700px){#sel-bar .sact[data-need] .lbl{display:none}#sel-bar{padding-left:.8rem}}
+/* Modo de seleção: cada capa ganha um círculo; a escolhida encolhe um pouco e fica marcada */
+body.selmode main{padding-bottom:6.5rem}
+body.selmode .card{position:relative}
+body.selmode .card::before{content:'';position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;z-index:5;
+  border:2px solid rgba(255,255,255,.95);background:rgba(12,14,18,.55) center/14px no-repeat;
+  box-shadow:0 1px 5px rgba(0,0,0,.55);pointer-events:none;animation:selchk var(--t-med) var(--spring) both}
+body.selmode .card.selected::before{background-color:var(--ac);border-color:var(--ac);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F1115' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")}
+@keyframes selchk{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+body.selmode .card .cw,body.selmode .card:hover .cw{transform:none;box-shadow:none;transition:transform var(--t-fast) var(--ease)}
+body.selmode .card.selected .cw,body.selmode .card.selected:hover .cw{transform:scale(.93);outline:2px solid var(--ac);outline-offset:3px}
+body.selmode .card .cw::before,body.selmode .card .cw::after{opacity:0!important}
+body.selmode .card .cw img{transition:opacity var(--t-fast)}
+body.selmode .card:not(.selected) .cw img{opacity:.72}
+body.selmode .cact{display:none}
+body.selmode .fcrd{opacity:.35;pointer-events:none}
 .cancel{background:var(--bd)!important}
 
 /* ── Search panel ─────────────────────────────────────────────────────── */
@@ -220,8 +242,6 @@ body.dense .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.
 /* Toque longo abre o NOSSO menu — bloqueia o menu nativo do iOS (salvar
    imagem/selecionar) que disputaria o gesto no iPad/iPhone. */
 .card,.fcrd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.card.selectable{cursor:pointer}
-.card.selected .cw{outline:2px solid var(--ac)}
 .cw{position:relative;aspect-ratio:2/3;background:var(--sf);border-radius:var(--r-m);
   overflow:hidden}
 .cph{position:absolute;inset:0;background:var(--sf);z-index:1;
@@ -425,7 +445,22 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 @media(max-width:700px){.ast{flex-basis:33%;padding:0 .8rem}.ast:nth-child(4){padding-left:0;border-left:none}
   .ast b{font-size:1.3rem}}
 .act-body{display:flex;gap:2rem;align-items:flex-start}
-.act-body.fading{opacity:.55}
+.act-body{transition:opacity var(--t-med) var(--ease),transform var(--t-med) var(--ease)}
+.act-body.out{opacity:0;transform:translateY(5px);transition-duration:.11s}
+/* Dia aberto: o que foi lido nele */
+.hm-day{margin-top:1rem;padding:.85rem 1rem .95rem;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-m)}
+.hm-day.in{animation:fadein var(--t-med) var(--ease) both}
+.hd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.hd-date{display:block;font-size:.95rem;font-weight:600;color:var(--tx)}
+.hd-sum{display:block;font-size:.82rem;color:var(--tx2);margin-top:.15rem;font-variant-numeric:tabular-nums}
+.hd-x{flex-shrink:0;width:32px;height:32px;margin:-.25rem -.35rem 0 0;border-radius:50%;border:none;background:none;color:var(--mt);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background var(--t-fast),color var(--t-fast)}
+.hd-x:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+@media(hover:hover){.hd-x:hover{background:var(--rs);color:var(--tx)}}
+@media(hover:none){.hd-x{width:44px;height:44px;margin:-.6rem -.7rem -.3rem 0}.hd-x:active{background:var(--rs)}}
+.hd-list{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.hd-list .hmini .p.done{color:var(--success)}
+.hd-more{align-self:center;font-size:.8rem;color:var(--mt)}
 .hm-wrap{min-width:0;flex:0 1 auto;width:100%}
 .act-side{flex:1 1 0;min-width:0;border-left:1px solid var(--bd);padding-left:1.4rem;align-self:stretch}
 .act-side h3{font-size:.76rem;font-weight:600;color:var(--mt);margin:0 0 .5rem}
@@ -1179,7 +1214,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
   border-radius:var(--r-s);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 /* Estados vazios ilustrados */
 .empty p{line-height:1.55;max-width:340px}
-@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind,.swt-k,.gl-ind,#content,#sg{transition:none}.bres,.bk-ring{animation:none}#ctx.on,.ov.on,.ov.on>.modal,.ov.out,.ov.out>.modal,.toast{animation:none}
+@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind,.swt-k,.gl-ind,#content,#sg{transition:none}.bres,.bk-ring{animation:none}#ctx.on,.ov.on,.ov.on>.modal,.ov.out,.ov.out>.modal,.toast,#sel-bar.on,body.selmode .card::before,.hm-day.in{animation:none}.act-body{transition:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;
     transition-duration:.01ms!important}
 }
@@ -1194,6 +1229,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
   #sb-overlay.on{display:block}
   #sb-toggle{display:flex!important}
   #main{margin-left:0}
+  #sel-bar{left:0;max-width:calc(100% - 24px)}
   #sp{left:0}
 }
 @media(max-width:720px){
@@ -1408,12 +1444,13 @@ body{-webkit-tap-highlight-color:transparent}
 </header>
 
 <!-- Batch bar -->
-<div id="sel-bar">
-  <span id="sel-count">0 selecionadas</span>
-  <button class="sact" onclick="batchRead()"><span class="ico" data-ic="check"></span>Marcar Lidas</button>
-  <button class="sact" onclick="batchQueue()"><span class="ico" data-ic="list"></span>Adicionar Fila</button>
-  <button class="sact" onclick="batchList()"><span class="ico" data-ic="tag"></span>Adicionar Lista</button>
-  <button class="sact cancel" onclick="endSelect()">Cancelar</button>
+<div id="sel-bar" role="toolbar" aria-label="Seleção de HQs">
+  <span id="sel-count" aria-live="polite"></span>
+  <button class="sact" id="sel-all" onclick="selAll()"><span class="lbl">Todas</span></button>
+  <button class="sact" data-need onclick="batchRead()" title="Marcar como lidas" aria-label="Marcar como lidas"><span class="ico" data-ic="check"></span><span class="lbl">Marcar lidas</span></button>
+  <button class="sact" data-need onclick="batchQueue()" title="Adicionar à fila" aria-label="Adicionar à fila"><span class="ico" data-ic="list"></span><span class="lbl">Pôr na fila</span></button>
+  <button class="sact" data-need onclick="batchList()" title="Adicionar a uma lista" aria-label="Adicionar a uma lista"><span class="ico" data-ic="tag"></span><span class="lbl">Pôr em lista</span></button>
+  <button class="sact" onclick="endSelect()" title="Sair da seleção (Esc)"><span class="ico" data-ic="x"></span><span class="lbl">Cancelar</span></button>
 </div>
 
 <div id="rtabs"></div>
@@ -1509,6 +1546,7 @@ body{-webkit-tap-highlight-color:transparent}
       </div>
       <div class="act-side" id="act-side" style="display:none"></div>
     </div>
+    <div class="hm-day" id="hm-day" hidden></div>
     <div class="act-foot">
       <div class="hm-detail" id="hm-detail" aria-live="polite"></div>
       <div class="hm-legend">menos
@@ -1574,7 +1612,7 @@ body{-webkit-tap-highlight-color:transparent}
       <option value="off">Baixadas</option>
     </select>
     <button class="tbtn2" id="btn-grp" onclick="toggleGroup()"><span class="ico" data-ic="grid" data-sz="15"></span>Agrupar séries</button>
-    <button class="tbtn2" onclick="startSelect()"><span class="ico" data-ic="checksquare" data-sz="15"></span>Selecionar</button>
+    <button class="tbtn2" id="btn-sel" onclick="startSelect()"><span class="ico" data-ic="checksquare" data-sz="15"></span>Selecionar</button>
     <button class="tbtn2" id="btn-dense" onclick="toggleDense()" title="Mostra mais capas por linha neste aparelho"><span class="ico" data-ic="image" data-sz="15"></span>Capas menores</button>
   </div>
   <div id="content"></div>
@@ -1893,13 +1931,14 @@ function renderHeatmap(state){
   const daily=state.daily||{};
   const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   const key=_actKey;
-  const fin={},finNames={};
-  Object.values(state.read||{}).forEach(v=>{
+  const fin={},finNames={},finItems={};
+  Object.entries(state.read||{}).forEach(([id,v])=>{
     if(!v.ts)return;
     const k=key(new Date(v.ts*1000));
     fin[k]=(fin[k]||0)+1;(finNames[k]=finNames[k]||[]).push(v.name||'');
+    (finItems[k]=finItems[k]||[]).push({id,name:v.name||''});
   });
-  _act.fin=fin;_act.finNames=finNames;
+  _act.fin=fin;_act.finNames=finNames;_act.finItems=finItems;
   const today=new Date();today.setHours(0,0,0,0);
   // Anos com dados viram segmentos próprios (no máximo os 3 mais recentes)
   const years=[...new Set(Object.keys(daily).concat(Object.keys(fin)).map(k=>+k.slice(0,4)))]
@@ -1956,26 +1995,31 @@ function renderHeatmap(state){
   grid.innerHTML=html;
   if(_act.sel){const c=grid.querySelector(`[data-k="${_act.sel}"]`);if(c)c.classList.add('sel');else _act.sel=null;}
   // Segmentos
-  const seg=document.getElementById('act-seg');
-  seg.innerHTML='<span class="seg-ind"></span>'+opts.map(o=>
-    `<button type="button" data-rng="${o[0]}" aria-pressed="${o[0]===rng}">${o[1]}</button>`).join('');
-  const idx=opts.findIndex(o=>o[0]===rng),ind=seg.firstChild;
-  ind.style.width=`calc((100% - 6px) / ${opts.length})`;
-  if(_act.segIdx==null||_act.segN!==opts.length)ind.style.transition='none';
-  else{ind.style.transform=`translateX(${_act.segIdx*100}%)`;ind.getBoundingClientRect();}
-  ind.style.transform=`translateX(${idx*100}%)`;
-  requestAnimationFrame(()=>{ind.style.transition='';});
-  _act.segIdx=idx;_act.segN=opts.length;
+  // (só reconstrói se as opções mudarem: assim o indicador desliza sem ser recriado no meio do caminho)
+  const seg=document.getElementById('act-seg'),sig=opts.map(o=>o[0]).join();
+  if(_act.segSig!==sig){
+    _act.segSig=sig;
+    seg.innerHTML='<span class="seg-ind"></span>'+opts.map(o=>
+      `<button type="button" data-rng="${o[0]}">${o[1]}</button>`).join('');
+    const ind=seg.firstChild;
+    ind.style.width=`calc((100% - 6px) / ${opts.length})`;
+    ind.style.transition='none';
+    requestAnimationFrame(()=>{ind.style.transition='';});
+  }
+  _actSeg(rng);
   // Números do período
   const n=x=>x.toLocaleString('pt-BR');
   const fmtK=k=>{const[y,m,dd]=k.split('-');return `${+dd} de ${MN[+m-1]}.`};
-  const st=[[n(pages),pages===1?'página':'páginas',''],
-    [n(done),done===1?'HQ concluída':'HQs concluídas',''],
-    [n(active),active===1?'dia com leitura':'dias com leitura',''],
-    [n(longest),'maior sequência, em dias',''],
-    [best?n(best):'–','melhor dia, em páginas',best?fmtK(bestK):'']];
-  document.getElementById('act-stats').innerHTML=st.map(a=>
-    `<div class="ast${a[0]==='0'||a[0]==='–'?' dim':''}"><b>${a[0]}</b><span>${a[1]}</span><small>${a[2]}</small></div>`).join('');
+  const st=[[pages,pages===1?'página':'páginas',''],
+    [done,done===1?'HQ concluída':'HQs concluídas',''],
+    [active,active===1?'dia com leitura':'dias com leitura',''],
+    [longest,'maior sequência, em dias',''],
+    [best||null,'melhor dia, em páginas',best?fmtK(bestK):'']];
+  // Os cinco blocos ficam no lugar; só os números correm até o valor novo
+  const box=document.getElementById('act-stats');
+  if(box.children.length!==st.length)box.innerHTML=st.map(()=>'<div class="ast"><b></b><span></span><small></small></div>').join('');
+  st.forEach((a,i)=>{const el=box.children[i];el.classList.toggle('dim',!a[0]);
+    _actNum(el.children[0],a[0]);el.children[1].textContent=a[1];el.children[2].textContent=a[2];});
   // Lado direito (só quando sobra espaço): o que foi concluído no período
   const side=document.getElementById('act-side');
   if(W&&W-maxW>=300){
@@ -1990,6 +2034,7 @@ function renderHeatmap(state){
     side.style.display='';
   }else side.style.display='none';
   _actDetail(null);
+  if(!_act.sel)_actDay(null);
   // Sequência atual: dias consecutivos com atividade (hoje sem leitura ainda não quebra)
   const act=k=>((daily[k]||0)+(fin[k]||0))>0;
   const d=new Date(today);let streak=0;
@@ -2000,32 +2045,86 @@ function renderHeatmap(state){
     sc_.querySelector('span').textContent=streak>1?'dias seguidos':'dia seguido';}
   _actBind();
 }
-const _act={state:null,rng:'12m',sel:null,segIdx:null,segN:0,bound:false,W:0,fin:{},finNames:{}};
+const _act={state:null,rng:'12m',sel:null,segSig:'',bound:false,W:0,fin:{},finNames:{},finItems:{}};
 const _actKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const _actName=n=>String(n).replace(/\.(cbz|cbr|cb7|pdf|zip|rar)$/i,'');
-// Linha de detalhe: dia sob o cursor ou dia tocado/fixado. Nomes vão por textContent.
+// Segmento ativo: marca o botão e desliza o indicador
+function _actSeg(rng){
+  const seg=document.getElementById('act-seg'),bs=[...seg.querySelectorAll('button')];
+  bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.rng===rng));
+  seg.firstChild.style.transform=`translateX(${Math.max(0,bs.findIndex(b=>b.dataset.rng===rng))*100}%)`;
+}
+// Número que corre do valor antigo ao novo (só texto; algarismos tabulares não mexem no layout)
+function _actNum(el,to){
+  const fmt=v=>v==null?'–':v.toLocaleString('pt-BR');
+  const from=el._v;el._v=to;cancelAnimationFrame(el._raf);
+  if(from==null||to==null||from===to||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(to);return;}
+  const t0=performance.now(),D=420;
+  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)el._raf=requestAnimationFrame(step);};
+  el._raf=requestAnimationFrame(step);
+}
+// Linha do rodapé: resumo do dia sob o cursor (o clique/toque abre o painel do dia). Nomes vão por textContent.
 function _actDetail(k){
   const el=document.getElementById('hm-detail');if(!el)return;
-  k=k||_act.sel;
   el.textContent='';
-  if(!k){el.textContent=matchMedia('(hover:none)').matches?'Toque em um dia para ver o que foi lido.':'Passe o mouse ou clique em um dia para ver o que foi lido.';return;}
+  if(!k){el.textContent=_act.sel?'Clique no mesmo dia para fechar.':matchMedia('(hover:none)').matches?'Toque em um dia para ver o que foi lido.':'Clique em um dia para ver o que foi lido.';
+    if(_act.sel&&matchMedia('(hover:none)').matches)el.textContent='Toque no mesmo dia para fechar.';return;}
   const[y,m,dd]=k.split('-').map(Number),d=new Date(y,m-1,dd);
   const p=(_act.state.daily||{})[k]||0,f=_act.fin[k]||0;
   const b=document.createElement('b');
   b.textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   el.appendChild(b);
   let t=!p&&!f?' · sem leitura':` · ${p.toLocaleString('pt-BR')} pág${p!==1?'s':''}`;
-  if(f){const nm=_act.finNames[k].map(_actName);
-    t+=` · ${f} concluída${f>1?'s':''}: ${nm.slice(0,3).join(', ')}${nm.length>3?` e mais ${nm.length-3}`:''}`;}
+  if(f)t+=` · ${f} concluída${f>1?'s':''}`;
   el.appendChild(document.createTextNode(t));
+}
+// Painel do dia escolhido: data, total e as HQs daquele dia (concluídas e, se a última leitura foi nele, em andamento)
+function _actDay(k){
+  const el=document.getElementById('hm-day');if(!el)return;
+  if(!k){el.hidden=true;el.classList.remove('in');el.innerHTML='';return;}
+  const[y,m,dd]=k.split('-').map(Number),d=new Date(y,m-1,dd);
+  const p=(_act.state.daily||{})[k]||0,fin=_act.finItems[k]||[];
+  const prog=Object.entries(_act.state.in_progress||{}).filter(([id,v])=>v&&v.ts&&_actKey(new Date(v.ts*1000))===k);
+  let date=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  date=date.charAt(0).toUpperCase()+date.slice(1);
+  const sum=!p&&!fin.length&&!prog.length?'Sem leitura neste dia.':
+    [p?`${p.toLocaleString('pt-BR')} página${p!==1?'s':''}`:'',
+     fin.length?`${fin.length} HQ${fin.length>1?'s':''} concluída${fin.length>1?'s':''}`:''].filter(Boolean).join(' · ')||'Leitura em andamento';
+  const row=(id,name,sub,cls)=>{const t=_actName(name);
+    return `<div class="hmini" data-act="open" data-id="${ea(id)}" data-name="${ea(name)}" title="${ea(name)}" role="button" tabindex="0">
+      <div class="hmini-cov"><div class="cph sh"></div><img data-cover="/api/comics/${encodeURIComponent(id)}/cover" alt="${ea(t)}"></div>
+      <div style="min-width:0"><div class="t">${esc(t)}</div><div class="p${cls}">${sub}</div></div></div>`;};
+  const rows=fin.map(f=>row(f.id,f.name,'Concluída',' done')).concat(prog.map(([id,v])=>
+    row(id,v.name||'',`Em andamento · ${Math.round((v.page/Math.max(v.pages-1,1))*100)}%`,'')));
+  const MAX=12;
+  el.innerHTML=`<div class="hd-head"><div><b class="hd-date">${esc(date)}</b><span class="hd-sum">${sum}</span></div>
+    <button type="button" class="hd-x" aria-label="Fechar o dia" title="Fechar">${ic('x',16)}</button></div>`+
+    (rows.length?`<div class="hd-list">${rows.slice(0,MAX).join('')}${rows.length>MAX?`<span class="hd-more">e mais ${rows.length-MAX}</span>`:''}</div>`:'');
+  el.hidden=false;loadCovers(el);
+  el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+  const r=el.getBoundingClientRect();
+  if(r.bottom>innerHeight-12)el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function _actPick(k){
+  const grid=document.getElementById('hm-grid');
+  grid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+  _act.sel=k||null;
+  if(k){const c=grid.querySelector(`[data-k="${k}"]`);if(c)c.classList.add('sel');}
+  _actDay(_act.sel);_actDetail(null);
 }
 function _actBind(){
   if(_act.bound)return;_act.bound=true;
   const grid=document.getElementById('hm-grid'),seg=document.getElementById('act-seg');
   seg.addEventListener('click',e=>{
     const b=e.target.closest('button[data-rng]');if(!b||b.dataset.rng===_act.rng)return;
-    localStorage.setItem('cs_act_range',b.dataset.rng);_act.sel=null;
-    renderHeatmap(_act.state);
+    localStorage.setItem('cs_act_range',b.dataset.rng);_act.rng=b.dataset.rng;
+    _actPick(null);_actSeg(_act.rng);          // o indicador responde na hora
+    const body=document.getElementById('act-body');
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){renderHeatmap(_act.state);return;}
+    // a grade antiga some, a nova entra; os números correm por cima
+    body.classList.add('out');
+    clearTimeout(_act.ft);_act.ft=setTimeout(()=>{renderHeatmap(_act.state);body.getBoundingClientRect();body.classList.remove('out');},120);
   });
   grid.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse')return;
@@ -2034,12 +2133,9 @@ function _actBind(){
   grid.addEventListener('pointerleave',()=>_actDetail(null));
   grid.addEventListener('click',e=>{
     const c=e.target.closest('.hm-cell[data-k]');if(!c)return;
-    const was=_act.sel;
-    grid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
-    _act.sel=was===c.dataset.k?null:c.dataset.k;
-    if(_act.sel)c.classList.add('sel');
-    _actDetail(null);
+    _actPick(_act.sel===c.dataset.k?null:c.dataset.k);
   });
+  document.getElementById('hm-day').addEventListener('click',e=>{if(e.target.closest('.hd-x'))_actPick(null);});
   document.getElementById('act-side').addEventListener('click',e=>{
     if(e.target.closest('[data-go="read"]'))sw('read');
   });
@@ -2336,6 +2432,7 @@ function saveNav(){
 
 // ── View switching ─────────────────────────────────────────────────────────────
 async function sw(v){
+  if(selectMode)endSelect();
   curView=v;
   ['home','lib','prog','read','queue','off','lists','settings'].forEach(n=>{
     const el=document.getElementById('view-'+n);
@@ -2505,6 +2602,7 @@ async function loadRoot(){
 }
 
 async function loadFolder(fid){
+  if(selectMode)endSelect();
   if(fid===null){loadRoot();return}
   cc();showSkel();
   try{
@@ -2742,7 +2840,7 @@ function renderContent(folders,comics){
     const isRead=!!rState.read[c.id];
     const inQ=rState.queue.some(q=>q.id===c.id);
     const pct=prog?Math.round((prog.page/(Math.max(prog.pages-1,1)))*100):0;
-    h+=`<div class="card${selectMode?' selectable':''}" data-act="card" data-id="${c.id}" data-name="${ea(c.name)}" title="${ea(c.name)}">
+    h+=`<div class="card${selectMode&&selected.has(c.id)?' selected':''}" data-act="card" data-id="${c.id}" data-name="${ea(c.name)}" title="${ea(c.name)}">
       <div class="cw">
         <div class="cph sh"></div>
         <img data-cover="/api/comics/${c.id}/cover" alt="${ea(title)}">
@@ -2779,13 +2877,44 @@ function circSVG(pct){
 }
 
 // ── Batch select ───────────────────────────────────────────────────────────────
-function startSelect(){selectMode=true;selected.clear();document.getElementById('sel-bar').classList.add('on');renderContent(allFolders,sortC(allComics));}
-function endSelect(){selectMode=false;selected.clear();document.getElementById('sel-bar').classList.remove('on');renderContent(allFolders,sortC(allComics));}
+const SEL_CARDS='#content .card[data-act="card"]';
+function _selUI(){
+  const n=selected.size,tot=document.querySelectorAll(SEL_CARDS).length;
+  document.getElementById('sel-count').textContent=n?`${n} selecionada${n>1?'s':''}`:
+    'Escolha as capas';
+  document.querySelectorAll('#sel-bar [data-need]').forEach(b=>{b.disabled=!n});
+  document.querySelector('#sel-all .lbl').textContent=n&&n===tot?'Nenhuma':'Todas';
+}
+// Entrar não redesenha a grade: as capas ganham o círculo no lugar e a barra sobe do rodapé
+function startSelect(){
+  if(selectMode)return endSelect();
+  if(!document.querySelector(SEL_CARDS)){toast('Aqui não há HQs para selecionar. Entre em uma pasta com HQs.');return;}
+  selectMode=true;selected.clear();hideCtx();hideCardTip();
+  document.body.classList.add('selmode');
+  document.getElementById('sel-bar').classList.add('on');
+  document.getElementById('btn-sel').classList.add('on');
+  _selUI();
+}
+function endSelect(redraw){
+  if(!selectMode)return;
+  selectMode=false;selected.clear();
+  document.body.classList.remove('selmode');
+  document.getElementById('sel-bar').classList.remove('on');
+  document.getElementById('btn-sel').classList.remove('on');
+  document.querySelectorAll('#content .card.selected').forEach(c=>c.classList.remove('selected'));
+  if(redraw)renderContent(allFolders,sortC(allComics));
+}
+function selAll(){
+  const cards=[...document.querySelectorAll(SEL_CARDS)],all=cards.length&&selected.size===cards.length;
+  selected.clear();
+  cards.forEach(c=>{if(!all)selected.add(c.dataset.id);c.classList.toggle('selected',!all);});
+  _selUI();
+}
 function onCardClick(id,name,el){
   if(selectMode){
     selected.has(id)?selected.delete(id):selected.add(id);
-    document.querySelector(`[data-id="${id}"]`)?.classList.toggle('selected',selected.has(id));
-    document.getElementById('sel-count').textContent=`${selected.size} selecionadas`;
+    (el&&el.closest?el.closest('.card'):null)?.classList.toggle('selected',selected.has(id));
+    _selUI();
     return;
   }
   openComic(id,name,el);
@@ -2793,18 +2922,18 @@ function onCardClick(id,name,el){
 async function batchRead(){
   const items=allComics.filter(c=>selected.has(c.id));
   await Promise.all(items.map(c=>fetch('/api/reading/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:c.id,name:c.name})})));
-  rState=await api('/api/reading/state');endSelect();
+  rState=await api('/api/reading/state');endSelect(true);
 }
 async function batchQueue(){
   const items=allComics.filter(c=>selected.has(c.id));
   await Promise.all(items.map(c=>fetch('/api/reading/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:c.id,name:c.name})})));
-  rState=await api('/api/reading/state');endSelect();autoQueueSync();
+  rState=await api('/api/reading/state');endSelect(true);autoQueueSync();
 }
 async function batchList(){
   const lid=await pickList();if(!lid)return;
   const items=allComics.filter(c=>selected.has(c.id));
   await Promise.all(items.map(c=>fetch(`/api/lists/${lid}/comics`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:c.id,name:c.name})})));
-  userLists=await api('/api/lists');endSelect();
+  userLists=await api('/api/lists');endSelect(true);
 }
 function pickList(){
   return _dialog((modal,close)=>{
@@ -3140,6 +3269,7 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('click',e=>{if(lpSwallow){lpSwallow=false;e.stopPropagation();e.preventDefault();}},true);
 function showCtx(x,y,el){
   if(selectMode)return;
+  hideCardTip();   // o balão da capa não pode ficar por cima do menu
   const isFolder=el.dataset.type==='folder';
   ctxTarget={id:el.dataset.id,name:el.dataset.name,isFolder};
   api('/api/lists').then(d=>{userLists=d;buildListsSubmenu()}).catch(()=>{});
@@ -3524,6 +3654,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.key==='Escape'&&document.getElementById('sp').classList.contains('on'))
     {clearSrch();document.getElementById('search').blur()}
+  else if(e.key==='Escape'&&selectMode&&!document.querySelector('.ov.on')&&!document.getElementById('ctx').classList.contains('on'))endSelect();
 });
 
 // ── Ajuda ("?" no topo · tecla ? no PC) ────────────────────────────────────────
@@ -3547,8 +3678,8 @@ const HELP=[
   <h4>4. Acompanhe sua leitura</h4>
   <p>No fim da tela <b>Início</b>, o quadro <b>Atividade de leitura</b> mostra um quadradinho por dia: quanto mais
   claro, mais você leu. Escolha o período no canto do quadro (<b>30 dias</b>, <b>3 meses</b>, <b>12 meses</b> ou um ano):
-  os números acima da grade passam a valer só para ele. Passe o mouse ou toque num dia para ver as páginas e as HQs
-  concluídas; tocar de novo solta o dia.</p>
+  os números acima da grade passam a valer só para ele. Passe o mouse num dia para ver o resumo; <b>clique ou toque</b>
+  nele para abrir o que foi lido: as HQs daquele dia aparecem com capa e abrem direto dali. Clicar no mesmo dia fecha.</p>
   <div class="hlp-note">O botão <b>Desligar</b> (ícone de liga/desliga no canto do topo; também em Configurações → Servidor) encerra o servidor: todos os aparelhos param de
   funcionar até você abrir o Omnivault de novo no PC.</div>`},
  {k:'lib',t:'Biblioteca',h:`
@@ -3558,7 +3689,8 @@ const HELP=[
    <li>Numa pasta de série aparece uma faixa com o progresso e o botão <b>Continuar série</b>.</li>
    <li><b>Ordenar</b> (nome, recentes, tamanho, melhor nota) e <b>Filtrar</b> (não lidas, em andamento, na fila…).</li>
    <li><b>Agrupar séries</b> junta volumes da mesma série num card só.</li>
-   <li><b>Selecionar</b> marca várias HQs de uma vez para mandar para a fila, para uma lista ou marcar como lidas.</li>
+   <li><b>Selecionar</b> entra no modo de seleção: cada capa ganha um círculo e uma barra aparece embaixo. Marque as HQs
+   (ou <b>Todas</b>) e mande para a fila, para uma lista ou marque como lidas. <b>Cancelar</b> ou a tecla <b>Esc</b> sai do modo.</li>
    <li><b>Capas menores</b> mostra mais capas por linha. A escolha vale só para este aparelho.</li>
   </ul>
   <h4>Menu de opções</h4>
@@ -4424,8 +4556,13 @@ function _tipSub(id){
   if(n!==undefined) return n? `${n} páginas`:'';
   return null; // desconhecido → buscar
 }
+function hideCardTip(){
+  clearTimeout(_tipTimer);_tipId=null;
+  const t=document.getElementById('cardtip');if(t)t.classList.remove('on');
+}
 function showCardTip(card,x,y){
   const id=card.dataset.id; if(!id)return;
+  if(document.getElementById('ctx').classList.contains('on')||!card.isConnected)return;
   _tipId=id;
   const name=(card.dataset.name||'').replace(/\.[^.]+$/,'');
   let sub=_tipSub(id);
@@ -4459,9 +4596,11 @@ document.addEventListener('mouseout',e=>{
   if(!card)return;
   const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.card[data-id]');
   if(to===card)return;
-  clearTimeout(_tipTimer);_tipId=null;
-  const t=document.getElementById('cardtip');if(t)t.classList.remove('on');
+  hideCardTip();
 });
+// clicar (abrir a HQ, menu) ou rolar tira o balão: ele não acompanha a capa
+document.addEventListener('mousedown',hideCardTip,true);
+document.addEventListener('wheel',hideCardTip,{passive:true,capture:true});
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 init();
