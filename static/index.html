@@ -325,19 +325,55 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
   .sh-wrap:hover .sh-arr.on{display:flex}
   .sh-arr:hover{background:var(--ac);color:#111}
 }
-/* Atividade */
-.act-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);padding:1.1rem 1.2rem;margin:.6rem 0 2rem}
-.act-head{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.85rem}
-.act-sub{font-size:.74rem;color:var(--mt)}
-.act-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
-.achip{display:flex;align-items:baseline;gap:.4rem;background:var(--bg);border:1px solid var(--bd);
-  border-radius:var(--r-pill);padding:.38rem .85rem;font-family:'Karla',sans-serif;color:var(--tx)}
-button.achip{cursor:pointer;transition:border-color .15s}
-@media(hover:hover){button.achip:hover{border-color:var(--ac)}}
-.achip b{font-family:'Karla',sans-serif;font-size:1.05rem;font-variant-numeric:tabular-nums;font-weight:600;color:var(--tx)}
-.achip span{font-size:.72rem;color:var(--mt)}
-.achip.hot{background:rgba(227,100,59,.12);border-color:rgba(227,100,59,.35)}
+/* Atividade: filtro de período + números do período + grade + detalhe do dia */
+.act-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-l);padding:1.25rem 1.4rem 1.1rem;margin:.6rem 0 2rem}
+.act-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.act-ttl{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.achip{display:flex;align-items:baseline;gap:.35rem;border-radius:var(--r-pill);padding:.22rem .7rem;
+  font-family:'Karla',sans-serif;color:var(--tx)}
+.achip b{font-size:.92rem;font-variant-numeric:tabular-nums;font-weight:600}
+.achip span{font-size:.74rem;color:var(--tx2)}
+.achip.hot{background:rgba(227,100,59,.12);border:1px solid rgba(227,100,59,.35)}
 .achip.hot b{color:var(--ac)}
+/* Segmentos (período): o indicador desliza por baixo do texto */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);
+  border:1px solid var(--bd);border-radius:var(--r-pill);padding:3px}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;border-radius:var(--r-pill);background:var(--rs);
+  box-shadow:0 0 0 1px var(--bd);transition:transform var(--t-med) var(--ease);will-change:transform}
+.seg button{position:relative;background:none;border:none;cursor:pointer;font-family:'Karla',sans-serif;
+  font-size:.8rem;font-weight:500;color:var(--mt);padding:0 .95rem;min-height:34px;white-space:nowrap;
+  border-radius:var(--r-pill);transition:color var(--t-fast)}
+.seg button[aria-pressed="true"]{color:var(--tx);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+@media(hover:hover){.seg button:hover{color:var(--tx)}}
+@media(hover:none){.seg button{min-height:40px}}
+.act-stats{display:flex;flex-wrap:wrap;gap:1rem 0;margin-bottom:1.25rem}
+.ast{flex:1 1 0;min-width:118px;padding:0 1.1rem;border-left:1px solid var(--bd)}
+.ast:first-child{padding-left:0;border-left:none}
+.ast b{display:block;font-size:1.55rem;line-height:1.15;font-weight:600;color:var(--tx);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ast span{display:block;font-size:.76rem;color:var(--mt);margin-top:.15rem}
+.ast small{display:block;font-size:.72rem;color:var(--tx2);margin-top:.1rem;min-height:1em}
+.ast.dim b{color:var(--mt)}
+@media(max-width:700px){.ast{flex-basis:33%;padding:0 .8rem}.ast:nth-child(4){padding-left:0;border-left:none}
+  .ast b{font-size:1.3rem}}
+.act-body{display:flex;gap:2rem;align-items:flex-start}
+.act-body.fading{opacity:.55}
+.hm-wrap{min-width:0;flex:0 1 auto}
+.act-side{flex:1 1 0;min-width:0;border-left:1px solid var(--bd);padding-left:1.4rem;align-self:stretch}
+.act-side h3{font-size:.76rem;font-weight:600;color:var(--mt);margin:0 0 .5rem}
+.act-side ul{list-style:none;margin:0;padding:0}
+.act-side li{display:flex;justify-content:space-between;gap:.8rem;font-size:.84rem;padding:.3rem 0;color:var(--tx)}
+.act-side li span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.act-side li span:last-child{color:var(--mt);font-size:.76rem;flex-shrink:0;font-variant-numeric:tabular-nums}
+.act-side .as-more{background:none;border:none;padding:.35rem 0 0;cursor:pointer;color:var(--tx2);
+  font-family:'Karla',sans-serif;font-size:.78rem}
+@media(hover:hover){.act-side .as-more:hover{color:var(--ac)}}
+.act-side .as-none{font-size:.82rem;color:var(--mt)}
+.act-foot{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;
+  margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--bd)}
+.hm-detail{font-size:.82rem;color:var(--mt);min-height:1.3em;min-width:0;flex:1 1 260px}
+.hm-detail b{color:var(--tx);font-weight:600}
 .hm-foot{display:flex;justify-content:center}
 .hm-foot .net-pill{margin-top:0;background:none;border-color:transparent;color:var(--mt);font-size:.76rem}
 .net-lbl{white-space:nowrap}
@@ -528,20 +564,23 @@ button.achip{cursor:pointer;transition:border-color .15s}
 
 /* ── Heatmap de atividade (escala SEQUENCIAL: 1 matiz laranja, claro→escuro
    sobre --sf; rampa validada p/ luminosidade monotônica e CVD) ── */
-.hm-scroll{overflow-x:auto;padding-bottom:.2rem}
-.hm-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;width:max-content}
-.hm-cell{width:12px;height:12px;border-radius:3px;background:#2A3140}
+.hm-wrap{--hc:12px;--hg:3px}
+.hm-scroll{overflow-x:auto;padding:2px 2px .2rem}
+.hm-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--hc));gap:var(--hg);width:max-content}
+.hm-cell{width:var(--hc);height:var(--hc);border-radius:3px;background:#2A3140}
+.hm-grid .hm-cell.off{visibility:hidden}
+.hm-grid .hm-cell.sel{outline:2px solid var(--tx);outline-offset:1px}
+@media(hover:hover){.hm-grid .hm-cell:hover{outline:2px solid var(--tx2);outline-offset:1px}}
 .hm-l1{background:#5A2E1D}.hm-l2{background:#96431F}
 .hm-l3{background:#D05A2B}.hm-l4{background:#F58A57}
-.hm-dows{display:grid;grid-template-rows:repeat(7,12px);gap:3px;font-size:.58rem;
-  color:var(--mt);text-align:right;flex-shrink:0;width:22px}
-.hm-dows span{line-height:12px}
-.hm-months{position:relative;height:.85rem;font-size:.62rem;color:var(--mt);
-  margin-left:28px}
+.hm-dows{display:grid;grid-template-rows:repeat(7,var(--hc));gap:var(--hg);font-size:.66rem;
+  color:var(--mt);text-align:right;flex-shrink:0;width:24px}
+.hm-dows span{line-height:var(--hc)}
+.hm-months{position:relative;height:1.05rem;font-size:.7rem;color:var(--mt);
+  margin-left:30px}
 .hm-months span{position:absolute;top:0;white-space:nowrap}
-.hm-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;
-  margin-top:.55rem;font-size:.62rem;color:var(--mt)}
-.hm-legend .hm-cell{display:inline-block}
+.hm-legend{display:flex;align-items:center;gap:4px;font-size:.7rem;color:var(--mt);flex-shrink:0}
+.hm-legend .hm-cell{display:inline-block;width:12px;height:12px}
 
 /* Indicador de "baixada no aparelho" (seta ↓ verde). Divide o canto inferior
    esquerdo com o selo FILA — quando ambos existem, este sobe (ver renderização). */
@@ -980,7 +1019,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
 /* Estados vazios ilustrados */
 .emp-face{width:64px;height:64px;opacity:.55;margin-bottom:.3rem}
 .empty p{line-height:1.55;max-width:340px}
-@media(prefers-reduced-motion:reduce){
+@media(prefers-reduced-motion:reduce){.seg-ind{transition:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;
     transition-duration:.01ms!important}
 }
@@ -1367,30 +1406,34 @@ body{-webkit-tap-highlight-color:transparent}
     <div class="sh-wrap"><div class="sh-row" id="h-recent-grid"></div></div>
   </section>
 
-  <!-- Atividade: chips de números + heatmap 12 meses -->
-  <section class="act-card">
+  <!-- Atividade: período (segmentos) → números do período → grade → detalhe do dia -->
+  <section class="act-card" id="act">
     <div class="act-head">
-      <h2 class="sh-t">Atividade de leitura</h2>
-      <div id="hm-streak" class="act-sub"></div>
-    </div>
-    <div class="act-chips">
-      <div class="achip hot" id="h-streak-chip" style="display:none"><b id="h-streak">0</b><span>dias seguidos</span></div>
-      <div class="achip"><b id="h-month-pages">0</b><span>págs este mês</span></div>
-      <button class="achip" onclick="sw('read')"><b id="h-read">0</b><span>lidas</span></button>
-      <button class="achip" onclick="sw('read')"><b id="h-week">0</b><span>esta semana</span></button>
-      <button class="achip" onclick="sw('prog')"><b id="h-prog">0</b><span>em andamento</span></button>
-      <button class="achip" onclick="sw('queue')"><b id="h-queue-n">0</b><span>na fila</span></button>
-    </div>
-    <div class="hm-scroll">
-      <div id="hm-months" class="hm-months"></div>
-      <div style="display:flex;gap:6px">
-        <div class="hm-dows"><span></span><span>seg</span><span></span><span>qua</span><span></span><span>sex</span><span></span></div>
-        <div id="hm-grid" class="hm-grid"></div>
+      <div class="act-ttl">
+        <h2 class="sh-t">Atividade de leitura</h2>
+        <div class="achip hot" id="h-streak-chip" style="display:none"><b id="h-streak">0</b><span>dias seguidos</span></div>
       </div>
+      <div class="seg" id="act-seg" role="group" aria-label="Período da atividade"></div>
     </div>
-    <div class="hm-legend">menos
-      <span class="hm-cell"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span>
-    mais</div>
+    <div class="act-stats" id="act-stats"></div>
+    <div class="act-body" id="act-body">
+      <div class="hm-wrap" id="hm-wrap">
+        <div class="hm-scroll">
+          <div id="hm-months" class="hm-months"></div>
+          <div style="display:flex;gap:6px">
+            <div class="hm-dows"><span></span><span>seg</span><span></span><span>qua</span><span></span><span>sex</span><span></span></div>
+            <div id="hm-grid" class="hm-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="act-side" id="act-side" style="display:none"></div>
+    </div>
+    <div class="act-foot">
+      <div class="hm-detail" id="hm-detail" aria-live="polite"></div>
+      <div class="hm-legend">menos
+        <span class="hm-cell"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span>
+      mais</div>
+    </div>
   </section>
 
   <!-- Welcome card - shows only when no data at all -->
@@ -1765,49 +1808,157 @@ function copyFallback(t){
 // + conclusões (read.ts, cobre o histórico anterior ao rastro).
 function renderHeatmap(state){
   const grid=document.getElementById('hm-grid');if(!grid)return;
+  _act.state=state;
   const daily=state.daily||{};
   const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const fin={};
+  const key=_actKey;
+  const fin={},finNames={};
   Object.values(state.read||{}).forEach(v=>{
     if(!v.ts)return;
     const k=key(new Date(v.ts*1000));
-    fin[k]=(fin[k]||0)+1;
+    fin[k]=(fin[k]||0)+1;(finNames[k]=finNames[k]||[]).push(v.name||'');
   });
-  const WEEKS=53,CELL=15;            // 12 meses; célula 12px + 3px de gap
+  _act.fin=fin;_act.finNames=finNames;
   const today=new Date();today.setHours(0,0,0,0);
-  const start=new Date(today);
-  start.setDate(start.getDate()-start.getDay()-(WEEKS-1)*7); // domingo, ~1 ano atrás
-  let cells='',monthsH='',total=0,totalFin=0;
+  // Anos com dados viram segmentos próprios (no máximo os 3 mais recentes)
+  const years=[...new Set(Object.keys(daily).concat(Object.keys(fin)).map(k=>+k.slice(0,4)))]
+    .filter(y=>y&&y<=today.getFullYear()).sort((a,b)=>b-a).slice(0,3);
+  const opts=[['30d','30 dias'],['3m','3 meses'],['12m','12 meses']].concat(years.map(y=>['y'+y,String(y)]));
+  let rng=localStorage.getItem('cs_act_range')||'12m';
+  if(!opts.some(o=>o[0]===rng))rng='12m';
+  _act.rng=rng;
+  // Período [from,to]
+  let from=new Date(today),to=new Date(today);
+  if(rng==='30d')from.setDate(from.getDate()-29);
+  else if(rng==='3m')from.setDate(from.getDate()-90);
+  else if(rng==='12m')from.setDate(from.getDate()-from.getDay()-52*7);
+  else{const y=+rng.slice(1);from=new Date(y,0,1);to=new Date(y,11,31);}
+  const last=to>today?today:to;
+  const start=new Date(from);start.setDate(start.getDate()-start.getDay());   // domingo
+  const WEEKS=Math.ceil((Math.round((to-start)/864e5)+1)/7);
+  // Tamanho da célula: ocupa a largura do card (9–22 px); períodos curtos abrem espaço à direita
+  const wrap=document.getElementById('hm-wrap'),body=document.getElementById('act-body');
+  const W=body.clientWidth||900;
+  const fit=Math.floor((W-34)/WEEKS);
+  const gap=fit>=20?4:3,cell=Math.max(9,Math.min(22,fit-gap)),pitch=cell+gap;
+  wrap.style.setProperty('--hc',cell+'px');wrap.style.setProperty('--hg',gap+'px');
+  _act.W=W;
+  let cells='',monthsH='',lastLbl=-99,pages=0,done=0,active=0,best=0,bestK='',run=0,longest=0;
   for(let w=0;w<WEEKS;w++){
     for(let dow=0;dow<7;dow++){
       const d=new Date(start);d.setDate(start.getDate()+w*7+dow);
-      if(dow===0&&d.getDate()<=7)monthsH+=`<span style="left:${w*CELL}px">${MN[d.getMonth()]}</span>`;
-      if(d>today){cells+='<span class="hm-cell" style="visibility:hidden"></span>';continue;}
+      if(d.getDate()===1||(w===0&&dow===0&&d.getDate()<=20)){
+        if(w*pitch-lastLbl>=30){monthsH+=`<span style="left:${w*pitch}px">${MN[d.getMonth()]}</span>`;lastLbl=w*pitch;}
+      }
+      if(d<from||d>last){cells+='<span class="hm-cell off"></span>';continue;}
       const k=key(d),p=daily[k]||0,f=fin[k]||0;
-      total+=p;totalFin+=f;
+      pages+=p;done+=f;
+      if(p||f){active++;run++;if(run>longest)longest=run;}else run=0;
+      if(p>best){best=p;bestK=k;}
       const v=p+f*15;                // conclusão ≈ 15 págs (dias antigos só têm f)
       const lvl=!v?0:v<10?1:v<30?2:v<60?3:4;
-      const tt=`${d.getDate()} ${MN[d.getMonth()]} — ${p} pág${p!==1?'s':''}${f?` · ${f} concluída${f>1?'s':''}`:''}`;
-      cells+=`<span class="hm-cell${lvl?' hm-l'+lvl:''}" title="${tt}"></span>`;
+      cells+=`<span class="hm-cell${lvl?' hm-l'+lvl:''}" data-k="${k}"></span>`;
     }
   }
   grid.innerHTML=cells;
+  if(_act.sel){const c=grid.querySelector(`[data-k="${_act.sel}"]`);if(c)c.classList.add('sel');else _act.sel=null;}
   document.getElementById('hm-months').innerHTML=monthsH;
-  // Sequência: dias consecutivos com atividade (hoje sem leitura ainda não quebra)
+  // Segmentos
+  const seg=document.getElementById('act-seg');
+  seg.innerHTML='<span class="seg-ind"></span>'+opts.map(o=>
+    `<button type="button" data-rng="${o[0]}" aria-pressed="${o[0]===rng}">${o[1]}</button>`).join('');
+  const idx=opts.findIndex(o=>o[0]===rng),ind=seg.firstChild;
+  ind.style.width=`calc((100% - 6px) / ${opts.length})`;
+  if(_act.segIdx==null||_act.segN!==opts.length)ind.style.transition='none';
+  else{ind.style.transform=`translateX(${_act.segIdx*100}%)`;ind.getBoundingClientRect();}
+  ind.style.transform=`translateX(${idx*100}%)`;
+  requestAnimationFrame(()=>{ind.style.transition='';});
+  _act.segIdx=idx;_act.segN=opts.length;
+  // Números do período
+  const n=x=>x.toLocaleString('pt-BR');
+  const fmtK=k=>{const[y,m,dd]=k.split('-');return `${+dd} de ${MN[+m-1]}.`};
+  const st=[[n(pages),pages===1?'página':'páginas',''],
+    [n(done),done===1?'HQ concluída':'HQs concluídas',''],
+    [n(active),active===1?'dia com leitura':'dias com leitura',''],
+    [n(longest),'maior sequência, em dias',''],
+    [best?n(best):'–','melhor dia, em páginas',best?fmtK(bestK):'']];
+  document.getElementById('act-stats').innerHTML=st.map(a=>
+    `<div class="ast${a[0]==='0'||a[0]==='–'?' dim':''}"><b>${a[0]}</b><span>${a[1]}</span><small>${a[2]}</small></div>`).join('');
+  // Lado direito (só quando sobra espaço): o que foi concluído no período
+  const side=document.getElementById('act-side');
+  const gridW=30+WEEKS*pitch;
+  if(W-gridW>=300){
+    const fk=key(from),lk=key(last);
+    const items=Object.values(state.read||{}).filter(v=>v.ts).map(v=>({n:v.name||'',k:key(new Date(v.ts*1000))}))
+      .filter(v=>v.k>=fk&&v.k<=lk).sort((a,b)=>a.k<b.k?1:-1);
+    const MAX=5;
+    side.innerHTML='<h3>Concluídas no período</h3>'+(items.length?
+      '<ul>'+items.slice(0,MAX).map(v=>`<li><span>${esc(_actName(v.n))}</span><span>${fmtK(v.k)}</span></li>`).join('')+'</ul>'+
+      (items.length>MAX?`<button type="button" class="as-more" data-go="read">e mais ${items.length-MAX} · ver Lidas</button>`:'')
+      :'<div class="as-none">Nenhuma HQ concluída neste período.</div>');
+    side.style.display='';
+  }else side.style.display='none';
+  _actDetail(null);
+  // Sequência atual: dias consecutivos com atividade (hoje sem leitura ainda não quebra)
   const act=k=>((daily[k]||0)+(fin[k]||0))>0;
   const d=new Date(today);let streak=0;
   if(!act(key(d)))d.setDate(d.getDate()-1);
   while(act(key(d))){streak++;d.setDate(d.getDate()-1);}
-  document.getElementById('hm-streak').textContent=`${total} págs · ${totalFin} concluídas em 12 meses`;
   const sc_=document.getElementById('h-streak-chip');
   if(sc_){sc_.style.display=streak?'flex':'none';document.getElementById('h-streak').textContent=streak;
     sc_.querySelector('span').textContent=streak>1?'dias seguidos':'dia seguido';}
-  const mk=key(today).slice(0,7);
-  const mp=Object.entries(daily).reduce((a,[k,v])=>k.startsWith(mk)?a+(v||0):a,0);
-  const mpEl=document.getElementById('h-month-pages');if(mpEl)mpEl.textContent=mp.toLocaleString('pt-BR');
   // Última coluna (hoje) visível em telas estreitas
   const sc=grid.closest('.hm-scroll');if(sc)sc.scrollLeft=sc.scrollWidth;
+  _actBind();
+}
+const _act={state:null,rng:'12m',sel:null,segIdx:null,segN:0,bound:false,W:0,fin:{},finNames:{}};
+const _actKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const _actName=n=>String(n).replace(/\.(cbz|cbr|cb7|pdf|zip|rar)$/i,'');
+// Linha de detalhe: dia sob o cursor ou dia tocado/fixado. Nomes vão por textContent.
+function _actDetail(k){
+  const el=document.getElementById('hm-detail');if(!el)return;
+  k=k||_act.sel;
+  el.textContent='';
+  if(!k){el.textContent=matchMedia('(hover:none)').matches?'Toque em um dia para ver o que foi lido.':'Passe o mouse ou clique em um dia para ver o que foi lido.';return;}
+  const[y,m,dd]=k.split('-').map(Number),d=new Date(y,m-1,dd);
+  const p=(_act.state.daily||{})[k]||0,f=_act.fin[k]||0;
+  const b=document.createElement('b');
+  b.textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  el.appendChild(b);
+  let t=!p&&!f?' · sem leitura':` · ${p.toLocaleString('pt-BR')} pág${p!==1?'s':''}`;
+  if(f){const nm=_act.finNames[k].map(_actName);
+    t+=` · ${f} concluída${f>1?'s':''}: ${nm.slice(0,3).join(', ')}${nm.length>3?` e mais ${nm.length-3}`:''}`;}
+  el.appendChild(document.createTextNode(t));
+}
+function _actBind(){
+  if(_act.bound)return;_act.bound=true;
+  const grid=document.getElementById('hm-grid'),seg=document.getElementById('act-seg');
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-rng]');if(!b||b.dataset.rng===_act.rng)return;
+    localStorage.setItem('cs_act_range',b.dataset.rng);_act.sel=null;
+    renderHeatmap(_act.state);
+  });
+  grid.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse')return;
+    const c=e.target.closest('.hm-cell[data-k]');if(c)_actDetail(c.dataset.k);
+  });
+  grid.addEventListener('pointerleave',()=>_actDetail(null));
+  grid.addEventListener('click',e=>{
+    const c=e.target.closest('.hm-cell[data-k]');if(!c)return;
+    const was=_act.sel;
+    grid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+    _act.sel=was===c.dataset.k?null:c.dataset.k;
+    if(_act.sel)c.classList.add('sel');
+    _actDetail(null);
+  });
+  document.getElementById('act-side').addEventListener('click',e=>{
+    if(e.target.closest('[data-go="read"]'))sw('read');
+  });
+  // Largura mudou (girar o iPad, redimensionar): recalcula o tamanho das células
+  if(window.ResizeObserver)new ResizeObserver(()=>{
+    const w=document.getElementById('act-body').clientWidth;
+    if(w&&_act.state&&Math.abs(w-_act.W)>12)renderHeatmap(_act.state);
+  }).observe(document.getElementById('act-body'));
 }
 
 // ── "A seguir na série" ─────────────────────────────────────────────────────────
@@ -1893,10 +2044,6 @@ async function loadHome(){
     const[stats,state]=await Promise.all([api('/api/stats'),api('/api/reading/state')]);
 
     // Stats cards
-    document.getElementById('h-read').textContent=stats.total_read;
-    document.getElementById('h-week').textContent=stats.read_this_week;
-    document.getElementById('h-prog').textContent=stats.total_in_progress;
-    document.getElementById('h-queue-n').textContent=stats.total_queue;
     const _ip=stats.total_in_progress;
     if(_ip)document.getElementById('h-date').textContent=
       new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+
@@ -3131,6 +3278,11 @@ const HELP=[
   <h4>3. Use em outro aparelho</h4>
   <p>No rodapé da tela <b>Início</b> aparece o endereço <b>“Abrir em outro aparelho”</b>. Abra-o no iPad ou celular
   conectado à <b>mesma Wi-Fi</b>. O PC precisa estar ligado com o Omnivault rodando.</p>
+  <h4>4. Acompanhe sua leitura</h4>
+  <p>No fim da tela <b>Início</b>, o quadro <b>Atividade de leitura</b> mostra um quadradinho por dia: quanto mais
+  claro, mais você leu. Escolha o período no canto do quadro (<b>30 dias</b>, <b>3 meses</b>, <b>12 meses</b> ou um ano):
+  os números acima da grade passam a valer só para ele. Passe o mouse ou toque num dia para ver as páginas e as HQs
+  concluídas; tocar de novo solta o dia.</p>
   <div class="hlp-note">O botão vermelho <b>Desligar</b> no topo encerra o servidor: todos os aparelhos param de
   funcionar até você abrir o Omnivault de novo no PC.</div>`},
  {k:'lib',t:'Biblioteca',h:`
