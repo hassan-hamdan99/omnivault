@@ -154,15 +154,19 @@ header{position:sticky;top:0;z-index:100;background:rgba(15,17,21,.95);
 @media(max-width:560px){.hb-lbl{display:none}.hb{padding:0 .7rem}}
 
 /* ── Tabs ─────────────────────────────────────────────────────────────── */
-#rtabs{background:var(--bg);border-bottom:1px solid var(--bd);
-  padding:.45rem 1rem;display:flex;align-items:center;gap:.2rem;flex-wrap:wrap}
-.tab{background:none;border:none;color:var(--mt);cursor:pointer;padding:.3rem .7rem;
-  border-radius:var(--r-s);font-family:'Karla',sans-serif;font-size:.8rem;
-  transition:background .12s,color .12s}
-.tab:hover{background:var(--sf);color:var(--tx)}
-.tab.active{background:var(--sf);color:var(--ac);font-weight:600}
+#rtabs{position:relative;background:var(--bg);border-bottom:1px solid var(--bd);
+  padding:.5rem 1.1rem;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.tab{position:relative;z-index:1;background:none;border:none;color:var(--mt);cursor:pointer;padding:0 .85rem;min-height:36px;
+  border-radius:var(--r-m);font-family:'Karla',sans-serif;font-size:.9rem;font-weight:500;
+  transition:color var(--t-fast)}
+@media(hover:hover){.tab:hover{color:var(--tx)}}
+.tab.active{color:var(--tx);font-weight:600}
 .tab.tab-offline{opacity:.55}
-.tab-sep{width:1px;height:14px;background:var(--bd);margin:0 .1rem}
+.tab-sep{display:none}
+@media(hover:none){.tab{min-height:44px}}
+/* Fundo do item escolhido (abas de biblioteca e da Ajuda): um elemento só, que desliza */
+.gl-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:var(--r-m);background:var(--rs);
+  pointer-events:none;opacity:0;transition:transform var(--t-med) var(--ease)}
 
 /* ── Batch select bar ─────────────────────────────────────────────────── */
 #sel-bar{display:none;align-items:center;gap:.5rem;padding:.5rem 1rem;
@@ -183,10 +187,14 @@ main{padding:.2rem .9rem 2rem}
 .slbl{font-family:'Karla',sans-serif;font-size:.66rem;font-weight:600;
   letter-spacing:.1em;text-transform:uppercase;color:var(--mt);
   padding:.8rem 0 .4rem}
-.tbar{display:flex;align-items:center;gap:.5rem;padding:.5rem 0 .1rem;flex-wrap:wrap}
+.tbar{display:flex;align-items:center;gap:.5rem;padding:.6rem 0 1rem;flex-wrap:wrap}
 .ssel{background:var(--sf);border:1px solid var(--bd);color:var(--tx);
   border-radius:var(--r-m);padding:0 .7rem;min-height:38px;font-size:.86rem;
-  font-family:'Karla',sans-serif;cursor:pointer;outline:none}
+  font-family:'Karla',sans-serif;cursor:pointer;outline:none;
+  -webkit-appearance:none;appearance:none;padding-right:2rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237A8598' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .65rem center;transition:border-color var(--t-fast)}
+@media(hover:hover){.ssel:hover{border-color:var(--mt)}}
 .tbtn2{background:none;border:1px solid var(--bd);border-radius:var(--r-m);
   color:var(--tx2);cursor:pointer;padding:0 .8rem;min-height:38px;
   font-size:.86rem;font-weight:500;font-family:'Karla',sans-serif;
@@ -196,14 +204,17 @@ main{padding:.2rem .9rem 2rem}
 @media(hover:hover){.tbtn2:hover{color:var(--tx);border-color:var(--mt)}}
 .tbtn2.on{color:var(--tx);border-color:var(--ac);background:rgba(227,100,59,.1)}
 .tbtn2.on .ico{color:var(--ac)}
-.bcrumb{display:flex;align-items:center;gap:.15rem;padding:.5rem 0 .1rem;flex-wrap:wrap}
-.bcrumb button{background:none;border:none;color:var(--ac);cursor:pointer;
-  font-size:.8rem;font-family:'Karla',sans-serif;padding:.15rem .3rem}
-.bcrumb .sep{color:var(--dm);font-size:.75rem}
-.bcrumb .cur{color:var(--tx);font-size:.8rem;padding:.15rem .3rem}
+.bcrumb{display:flex;align-items:center;gap:.1rem;padding:.7rem 0 .1rem;flex-wrap:wrap}
+.bcrumb button{background:none;border:none;color:var(--mt);cursor:pointer;border-radius:var(--r-s);
+  font-size:.88rem;font-family:'Karla',sans-serif;padding:.3rem .35rem;transition:color var(--t-fast)}
+@media(hover:hover){.bcrumb button:hover{color:var(--tx)}}
+.bcrumb .sep{color:var(--dm);line-height:0}
+.bcrumb .cur{color:var(--tx);font-size:.88rem;font-weight:600;padding:.3rem .35rem}
 
 /* ── Grid & cards ─────────────────────────────────────────────────────── */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1.25rem 1rem}
+body.dense .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.9rem .7rem}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:1rem .7rem}}
 .card{cursor:pointer;animation:fadein .3s ease both}
 /* Toque longo abre o NOSSO menu — bloqueia o menu nativo do iOS (salvar
    imagem/selecionar) que disputaria o gesto no iPad/iPhone. */
@@ -222,10 +233,26 @@ main{padding:.2rem .9rem 2rem}
 .card img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;opacity:0;transition:opacity .25s;z-index:2}
 .card img.on{opacity:1}
-.ct{font-size:.7rem;color:var(--mt);margin-top:.25rem;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{font-size:.84rem;font-weight:500;line-height:1.3;color:var(--tx);margin-top:.5rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+body.dense .ct,body.dense .ft{font-size:.78rem}
+/* Ações sobre a capa: só com mouse (no toque, segurar a capa abre o mesmo menu) */
+.cact{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;display:none;gap:6px;justify-content:flex-end}
+.cact button{width:32px;height:32px;border-radius:var(--r-m);border:1px solid rgba(255,255,255,.16);
+  background:rgba(12,14,18,.84);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+  transition:background var(--t-fast),transform var(--t-fast)}
+.cact button:hover{background:var(--ac);border-color:var(--ac);color:#0F1115}
+.cact button:active{transform:scale(.92)}
+@media(hover:hover) and (pointer:fine){
+  .cact{display:flex;opacity:0;transform:translateY(4px);transition:opacity var(--t-fast),transform var(--t-fast)}
+  .card:hover .cact,.fcrd:hover .cact,.cact:focus-within{opacity:1;transform:none}
+}
+.touch-hint{display:none;font-size:.84rem;color:var(--mt)}
+@media(hover:none){.touch-hint{display:block}}
+/* Rótulos acima de um destaque: caixa normal (a 1ª letra sobe), sem espaçamento de "etiqueta" */
+.hban-k::first-letter,.qnext-k::first-letter,.pban-k::first-letter{text-transform:uppercase}
 /* Notas (estrelas) */
-.cstars{font-size:.64rem;color:var(--gold);margin-top:.12rem;letter-spacing:.06em}
+.cstars{font-size:.72rem;color:var(--gold);margin-top:.2rem;letter-spacing:.08em}
 .rate-row{display:flex;gap:.25rem;justify-content:center;margin:.5rem 0 .2rem}
 .rate-star{background:none;border:none;font-size:2rem;line-height:1;color:var(--bd);
   cursor:pointer;padding:.1rem .2rem;transition:color .12s,transform .12s}
@@ -297,15 +324,15 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
   transition:transform .25s cubic-bezier(.2,.7,.3,1)}
 .hban-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hban-cov .cph{position:absolute;inset:0}
-.hban-k{font-size:.66rem;font-weight:700;letter-spacing:.18em;color:var(--ac);margin-bottom:.5rem}
+.hban-k{font-size:.84rem;font-weight:600;text-transform:lowercase;color:var(--ac);margin-bottom:.5rem}
 .hban-t{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3.2vw,2.35rem);font-weight:800;color:#fff;
   line-height:1.08;margin-bottom:.7rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   overflow:hidden;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .hban-p{font-size:.82rem;color:rgba(232,236,242,.75);margin-bottom:.6rem}
 .hban-bar{height:4px;background:rgba(255,255,255,.16);border-radius:3px;max-width:360px;margin-bottom:1.15rem;overflow:hidden}
 .hban-bar div{height:100%;background:var(--ac);border-radius:3px}
-.hban-btn{display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#111;border:none;
-  font-family:'Karla',sans-serif;font-weight:700;font-size:.9rem;padding:.65rem 1.3rem;border-radius:var(--r-m);
+.hban-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--ac);color:#0F1115;border:none;
+  font-family:'Karla',sans-serif;font-weight:600;font-size:.95rem;padding:0 1.3rem;min-height:44px;border-radius:var(--r-m);
   cursor:pointer;transition:transform .15s,background .15s}
 .hban-hero .hban-btn{pointer-events:none}
 @media(hover:hover){
@@ -315,7 +342,7 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 @media(hover:none){.hban-hero:active .hban-cov{transform:scale(.97)}.hban-btn:active{transform:scale(.97)}}
 .hban-empty .hban-t{font-size:clamp(1.3rem,2.6vw,1.9rem)}
 .hban-more{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem}
-.hban-more-l{font-size:.68rem;font-weight:700;letter-spacing:.14em;color:rgba(232,236,242,.55);text-transform:uppercase}
+.hban-more-l{font-size:.84rem;font-weight:500;color:rgba(232,236,242,.6)}
 .hban-more .hero-minis{margin-top:0}
 .hban-more .hmini{background:rgba(22,26,33,.72);border-color:rgba(255,255,255,.08)}
 @media(max-width:600px){
@@ -414,15 +441,15 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
   padding:1.1rem 0 .9rem}
 .vh-t{font-family:'Syne',sans-serif;font-size:clamp(1.35rem,2.6vw,1.75rem);font-weight:800;color:var(--tx);
   margin:0;line-height:1.1}
-.vh-n{font-size:.8rem;color:var(--mt);margin-left:.6rem;font-weight:500}
+.vh-n{font-size:.92rem;color:var(--mt);margin-left:.7rem;font-weight:500}
 .vh-act{display:flex;gap:.5rem;align-items:center}
-.mgrp{grid-column:1/-1;display:flex;align-items:baseline;gap:.5rem;padding:1rem 0 .1rem;
-  font-family:'Karla',sans-serif;font-size:1.05rem;font-weight:600;color:var(--tx)}
+.mgrp{grid-column:1/-1;display:flex;align-items:baseline;gap:.6rem;padding:.9rem 0 0;margin-bottom:-.35rem;
+  font-family:'Karla',sans-serif;font-size:1.15rem;font-weight:600;color:var(--tx)}
 .mgrp:first-child{padding-top:0}
-.mgrp span{font-family:'Karla',sans-serif;font-size:.74rem;font-weight:500;color:var(--mt)}
+.mgrp span{font-family:'Karla',sans-serif;font-size:.84rem;font-weight:500;color:var(--mt)}
 .qnext{margin-bottom:1.3rem}
 .qnext .nextup{max-width:560px}
-.qnext-k{font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--ac);margin-bottom:.5rem}
+.qnext-k{font-size:.84rem;font-weight:600;text-transform:lowercase;color:var(--ac);margin-bottom:.5rem}
 /* Pastas: mesmo acabamento das capas */
 .fcov{border-radius:var(--r-m);box-shadow:0 2px 10px rgba(0,0,0,.28);
   transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s}
@@ -448,7 +475,7 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .pban-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .pban-cov img.on{opacity:1}
 .pban-cov .pban-ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dm)}
-.pban-k{font-size:.64rem;font-weight:700;letter-spacing:.18em;color:var(--ac);margin-bottom:.4rem}
+.pban-k{font-size:.84rem;font-weight:600;text-transform:lowercase;color:var(--ac);margin-bottom:.4rem}
 .pban-t{font-family:'Syne',sans-serif;font-size:clamp(1.25rem,2.6vw,1.9rem);font-weight:800;color:#fff;
   line-height:1.1;margin-bottom:.45rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   overflow:hidden;word-break:break-word}
@@ -635,8 +662,8 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .badge.cbr{color:var(--ac)}
 .badge.pdf{color:var(--gold)}
 .chips{display:flex;gap:.3rem;margin-top:.2rem;flex-wrap:wrap}
-.chip{font-size:.64rem;background:var(--sf);border:1px solid var(--bd);
-  border-radius:var(--r-s);padding:.12rem .4rem;cursor:pointer;color:var(--mt);
+.chip{font-size:.78rem;background:var(--sf);border:1px solid var(--bd);display:inline-flex;align-items:center;gap:.3rem;
+  border-radius:var(--r-m);padding:0 .6rem;min-height:32px;cursor:pointer;color:var(--tx2);
   transition:color .12s,border-color .12s}
 .chip:hover{color:var(--tx);border-color:var(--ac)}
 .chip.d:hover{color:var(--err);border-color:var(--err)}
@@ -653,8 +680,8 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .fbadge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.7);
   color:var(--mt);font-size:.52rem;font-weight:700;border-radius:var(--r-s);
   padding:.08rem .28rem;z-index:3;text-transform:uppercase}
-.ft{font-size:.7rem;color:var(--tx);margin-top:.25rem;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft{font-size:.84rem;line-height:1.3;color:var(--tx);margin-top:.5rem;font-weight:600;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 
 /* ── Progress circle ──────────────────────────────────────────────────── */
 .cwrap{position:absolute;bottom:4px;right:4px;z-index:3}
@@ -720,14 +747,15 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 
 #hlpov .modal{width:min(720px,96vw);height:min(640px,88vh);max-height:88vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .hlp-h{padding:1.1rem 1.2rem .7rem;margin:0}
-.hlp-tabs{display:flex;gap:.35rem;overflow-x:auto;padding:0 1.2rem .75rem;border-bottom:1px solid var(--bd);
+.hlp-tabs{position:relative;display:flex;gap:.25rem;overflow-x:auto;padding:0 1.2rem .75rem;border-bottom:1px solid var(--bd);
   scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-shrink:0}
 .hlp-tabs::-webkit-scrollbar{display:none}
-.hlp-tab{flex-shrink:0;background:var(--bg2);border:1px solid var(--bd);color:var(--tx2);border-radius:var(--r-pill);
-  padding:.38rem .8rem;font:600 .78rem 'Karla',sans-serif;cursor:pointer;display:flex;align-items:center;gap:.35rem;
-  transition:background .15s,color .15s,border-color .15s}
-@media(hover:hover){.hlp-tab:hover{color:var(--tx);border-color:var(--dm)}}
-.hlp-tab.on{background:var(--ac);border-color:var(--ac);color:#111}
+.hlp-tab{position:relative;z-index:1;flex-shrink:0;background:none;border:none;color:var(--mt);border-radius:var(--r-m);
+  padding:0 .85rem;min-height:36px;font:500 .9rem 'Karla',sans-serif;cursor:pointer;display:flex;align-items:center;gap:.35rem;
+  transition:color var(--t-fast)}
+@media(hover:hover){.hlp-tab:hover{color:var(--tx)}}
+@media(hover:none){.hlp-tab{min-height:44px}}
+.hlp-tab.on{color:var(--tx);font-weight:600}
 .hlp-body{flex:1;overflow-y:auto;padding:1rem 1.3rem 1.4rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   font-size:.86rem;line-height:1.6;color:var(--tx2)}
 .hlp-body h4{font-family:'Karla',sans-serif;font-size:.92rem;font-weight:600;color:var(--tx);margin:1.1rem 0 .35rem}
@@ -1015,10 +1043,10 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .pf-edit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
   background:rgba(15,17,21,.55);color:#fff}
 .pf.manage .pf-edit{display:flex}
-.pf-manage{background:none;border:1px solid var(--mt);color:var(--mt);border-radius:var(--r-s);
-  padding:.55rem 1.4rem;font-family:'Karla',sans-serif;font-size:.85rem;font-weight:600;
-  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .15s}
-.pf-manage:hover{color:var(--tx);border-color:var(--tx)}
+.pf-manage{background:none;border:1px solid var(--bd);color:var(--tx2);border-radius:var(--r-m);min-height:44px;
+  padding:0 1.3rem;font-family:'Karla',sans-serif;font-size:.92rem;font-weight:600;
+  cursor:pointer;transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+@media(hover:hover){.pf-manage:hover{color:var(--tx);border-color:var(--mt)}}
 .pf.manage .pf-manage{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .pfe-top{display:flex;gap:1rem;align-items:center}
 .pfe-big{width:86px;height:86px;border-radius:50%;overflow:hidden;flex-shrink:0}
@@ -1196,6 +1224,7 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="csep"></div>
   <div class="ci danger" id="ctx-dlrm" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover download</div>
   <div class="ci danger" id="ctx-dlfrm" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover downloads da pasta</div>
+  <div class="ci danger" id="ctx-unread" style="display:none"><span class="ico" data-ic="undo" data-sz="16"></span>Tirar das lidas</div>
   <div class="ci danger" id="ctx-prem" style="display:none"><span class="ico" data-ic="trash" data-sz="16"></span>Remover progresso</div>
 </div>
 
@@ -1507,8 +1536,8 @@ body{-webkit-tap-highlight-color:transparent}
   <div id="fstrip"></div>
   <div class="tbar">
     <select class="ssel" id="sord" onchange="onSort()" aria-label="Ordenar">
-      <option value="az">A → Z</option>
-      <option value="za">Z → A</option>
+      <option value="az">Nome, A–Z</option>
+      <option value="za">Nome, Z–A</option>
       <option value="recent">Mais recentes</option>
       <option value="oldest">Mais antigas</option>
       <option value="large">Maiores</option>
@@ -1526,6 +1555,7 @@ body{-webkit-tap-highlight-color:transparent}
     </select>
     <button class="tbtn2" id="btn-grp" onclick="toggleGroup()"><span class="ico" data-ic="grid" data-sz="15"></span>Agrupar séries</button>
     <button class="tbtn2" onclick="startSelect()"><span class="ico" data-ic="checksquare" data-sz="15"></span>Selecionar</button>
+    <button class="tbtn2" id="btn-dense" onclick="toggleDense()" title="Mostra mais capas por linha neste aparelho"><span class="ico" data-ic="image" data-sz="15"></span>Capas menores</button>
   </div>
   <div id="content"></div>
   <div class="empty" id="empty"><p><b>Nenhuma HQ aqui</b>Esta pasta está vazia ou o filtro escondeu tudo.</p></div>
@@ -1540,7 +1570,7 @@ body{-webkit-tap-highlight-color:transparent}
 
 <!-- READ -->
 <div id="view-read" style="display:none"><main>
-  <div class="vhead"><h1 class="vh-t">Lidas<span class="vh-n" id="rd-n"></span></h1></div>
+  <div class="vhead"><h1 class="vh-t">Lidas<span class="vh-n" id="rd-n"></span></h1><span class="touch-hint">Segure uma capa para avaliar ou tirar das lidas</span></div>
   <div class="grid" id="rd-grid"></div>
   <div class="empty on" id="rd-empty"><p><b>Nenhuma HQ lida ainda</b>Ao terminar uma leitura, ela vem para cá.</p><button class="sact" onclick="sw('lib')">Ir às Bibliotecas</button></div>
 </main></div>
@@ -2281,6 +2311,8 @@ async function sw(v){
   });
   sbIndicator();
   document.getElementById('rtabs').style.display=v==='lib'?'':'none';
+  if(v==='lib'){const ri=document.getElementById('rt-ind');if(ri){ri.style.opacity='0';glide(ri,document.querySelector('#rtabs .tab.active'));}}
+  document.title=({home:'Início',lib:'Bibliotecas',prog:'Em andamento',read:'Lidas',queue:'Fila',off:'Baixadas',lists:'Listas',settings:'Configurações'}[v]||'')+' · Omnivault';
   if(window.innerWidth<=900)closeSB();   // acompanha o breakpoint da sidebar
   if(v!=='lib'&&v!=='home'){
     try{
@@ -2306,6 +2338,13 @@ async function sw(v){
   if(v==='settings')loadSettingsView();
 }
 
+// Densidade da grade, por aparelho
+function toggleDense(on){
+  const v=on===undefined?!document.body.classList.contains('dense'):on;
+  document.body.classList.toggle('dense',v);localStorage.setItem('cs_dense',v?'1':'0');
+  const b=document.getElementById('btn-dense');if(b)b.classList.toggle('on',v);
+}
+if(localStorage.getItem('cs_dense')==='1')toggleDense(true);
 // Fundo do item ativo do menu lateral: desliza até o item (só transform)
 function sbIndicator(instant){
   const ind=document.getElementById('sb-ind'),sb=document.getElementById('sidebar');
@@ -2328,18 +2367,31 @@ requestAnimationFrame(()=>sbIndicator(true));
 function renderTabs(){
   const t=document.getElementById('rtabs');
   if(roots.length<=1){t.style.display='none';return}
-  t.innerHTML=roots.map((r,i)=>{
+  t.innerHTML='<span class="gl-ind" id="rt-ind"></span>'+roots.map((r,i)=>{
     const offline=r.type==='drive'&&!driveConnected;
     const active=activeRoot&&r.id===activeRoot.id;
     return (i>0?'<span class="tab-sep"></span>':'')+
       `<button class="tab ${active?'active':''} ${offline?'tab-offline':''}"
-        onclick="selRoot(roots[${i}],this)">${esc(r.name)}${offline?' '+ic('cloud',12):''}</button>`;
+        onclick="selRoot(roots[${i}],this)">${esc(r.name)}${offline?' '+ic('cloudoff',13):''}</button>`;
   }).join('');
+  glide(document.getElementById('rt-ind'),t.querySelector('.tab.active'));
+}
+// Leva o indicador até o alvo (só transform anima; a largura assenta na hora)
+function glide(ind,target){
+  if(!ind)return;
+  if(!target||!target.offsetParent){ind.style.opacity='0';return}
+  const c=ind.parentElement,cr=c.getBoundingClientRect(),r=target.getBoundingClientRect();
+  const first=ind.style.opacity!=='1';
+  if(first)ind.style.transition='none';
+  ind.style.width=r.width+'px';ind.style.height=r.height+'px';
+  ind.style.transform=`translate(${Math.round(r.left-cr.left+c.scrollLeft)}px,${Math.round(r.top-cr.top+c.scrollTop)}px)`;
+  ind.style.opacity='1';
+  if(first){ind.getBoundingClientRect();ind.style.transition='';}
 }
 function selRoot(root,btn){
   activeRoot=root;folderStack=[];
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  btn?.classList.add('active');renderBcrumb();loadRoot();
+  btn?.classList.add('active');glide(document.getElementById('rt-ind'),btn);renderBcrumb();loadRoot();
 }
 
 // ── Loading ────────────────────────────────────────────────────────────────────
@@ -2694,11 +2746,8 @@ function renderProg(){
       <div class="cw"><div class="cph sh"></div>
         <img data-cover="/api/comics/${id}/cover" alt="${ea(title)}">
         <div class="cwrap calways">${circSVG(pct)}</div>
-      </div><div class="ct">${esc(title)}</div>
-      <div class="chips">
-        <span class="chip" data-act="finish" data-id="${id}" data-name="${ea(info.name)}">${ic('check',13)} Finalizar</span>
-        <span class="chip d" data-act="rmprog" data-id="${id}">${ic('x',12)}</span>
-      </div></div>`;
+        <div class="cact"><button type="button" data-act="finish" data-id="${id}" data-name="${ea(info.name)}" aria-label="Marcar como lida" title="Marcar como lida">${ic('check',16)}</button><button type="button" data-act="more" aria-label="Mais ações" title="Mais ações">${ic('more',16)}</button></div>
+      </div><div class="ct">${esc(title)}</div></div>`;
   }).join('');
   loadCovers(grid);
 }
@@ -2719,18 +2768,14 @@ function renderRead(){
   let last=null,h='';
   entries.forEach(([id,info])=>{
     const k=mkey(info.ts);
-    if(k!==last){last=k;h+=`<div class="mgrp">${mlbl(info.ts)} <span>· ${cnt[k]}</span></div>`;}
+    if(k!==last){last=k;h+=`<div class="mgrp">${mlbl(info.ts)} <span>${cnt[k]} HQ${cnt[k]>1?'s':''}</span></div>`;}
     const title=info.name.replace(/\.[^.]+$/,'');
     h+=`<div class="card" data-act="open" data-id="${id}" data-name="${ea(info.name)}" title="${ea(info.name)}">
       <div class="cw"><div class="cph sh"></div>
         <img data-cover="/api/comics/${id}/cover" alt="${ea(title)}">
-        <div class="rdot">✓</div>
+        <div class="cact"><button type="button" data-act="rate" data-id="${id}" data-name="${ea(info.name)}" aria-label="Avaliar" title="Avaliar">${ic('star',16)}</button><button type="button" data-act="more" aria-label="Mais ações" title="Mais ações">${ic('more',16)}</button></div>
       </div><div class="ct">${esc(title)}</div>${
-      ratingOf(id)?`<div class="cstars">${'★'.repeat(ratingOf(id))}</div>`:''}
-      <div class="chips">
-        <span class="chip" data-act="rate" data-id="${id}" data-name="${ea(info.name)}">★ Avaliar</span>
-        <span class="chip d" data-act="rmread" data-id="${id}">${ic('x',12)} Remover</span>
-      </div></div>`;
+      ratingOf(id)?`<div class="cstars">${'★'.repeat(ratingOf(id))}</div>`:''}</div>`;
   });
   grid.innerHTML=h;
   loadCovers(grid);
@@ -2755,11 +2800,8 @@ function renderQueue(){
     return `<div class="card" data-act="open" data-id="${q.id}" data-name="${ea(q.name)}" title="${ea(q.name)}">
       <div class="cw"><div class="cph sh"></div>
         <img data-cover="/api/comics/${q.id}/cover" alt="${ea(title)}">
-        <div class="qmark">FILA</div>
-      </div><div class="ct">${esc(title)}</div>
-      <div class="chips">
-        <span class="chip d" data-act="rmq" data-id="${q.id}">${ic('x',12)}</span>
-      </div></div>`;
+        <div class="cact"><button type="button" data-act="rmq" data-id="${q.id}" aria-label="Tirar da fila" title="Tirar da fila">${ic('x',16)}</button><button type="button" data-act="more" aria-label="Mais ações" title="Mais ações">${ic('more',16)}</button></div>
+      </div><div class="ct">${esc(title)}</div></div>`;
   }).join('');
   loadCovers(grid);
 }
@@ -2836,7 +2878,7 @@ function showList(lid){
           <img data-cover="${fcov(c.id)}" alt="${ea(c.name)}">
         </div><span class="fbadge">PASTA</span></div>
         <div class="ft">${esc(c.name)}</div>
-        <div class="chips"><span class="chip d" data-act="rmlist" data-lid="${ea(lid)}" data-id="${ea(c.id)}">${ic('x',12)}</span></div></div>`;
+        <div class="chips"><span class="chip d" data-act="rmlist" data-lid="${ea(lid)}" data-id="${ea(c.id)}" title="Tirar da lista">${ic('x',12)} Tirar</span></div></div>`;
     }
     const title2=c.name.replace(/\.[^.]+$/,'');
     const prog=rState.in_progress[c.id],isRead=!!rState.read[c.id];
@@ -2846,15 +2888,17 @@ function showList(lid){
         <img data-cover="/api/comics/${c.id}/cover" alt="${ea(title2)}">
         ${isRead?'<div class="rdot">✓</div>':''}
         ${prog?`<div class="cwrap calways">${circSVG(pct)}</div>`:''}
+        <div class="cact"><button type="button" data-act="rmlist" data-lid="${ea(lid)}" data-id="${ea(c.id)}" aria-label="Tirar da lista" title="Tirar da lista">${ic('x',16)}</button><button type="button" data-act="more" aria-label="Mais ações" title="Mais ações">${ic('more',16)}</button></div>
       </div><div class="ct">${esc(title2)}</div>${
-      ratingOf(c.id)?`<div class="cstars">${'★'.repeat(ratingOf(c.id))}</div>`:''}
-      <div class="chips"><span class="chip d" data-act="rmlist" data-lid="${ea(lid)}" data-id="${ea(c.id)}">${ic('x',12)}</span></div></div>`;
+      ratingOf(c.id)?`<div class="cstars">${'★'.repeat(ratingOf(c.id))}</div>`:''}</div>`;
   }).join('');
   loadCovers(grid);
 }
-async function rmFromList(lid,fid){
-  await fetch(`/api/lists/${lid}/comics/${encodeURIComponent(fid)}`,{method:'DELETE'});
-  userLists=await api('/api/lists');renderListsView();
+function rmFromList(lid,fid){
+  const l=userLists[lid];if(!l||!l.comics)return;
+  const old=l.comics;l.comics=old.filter(c=>c.id!==fid);renderListsView();
+  undoable('Tirada da lista.',()=>{l.comics=old;if(curView==='lists')renderListsView()},
+    ()=>delKA(`/api/lists/${lid}/comics/${encodeURIComponent(fid)}`));
 }
 
 // ── Lists manager modal ────────────────────────────────────────────────────────
@@ -2944,29 +2988,62 @@ async function doFinish(id,name){
   await fetch('/api/reading/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:id,name})});
   rState=await api('/api/reading/state');renderProg();
 }
-async function doRmProg(id){
-  await fetch(`/api/reading/progress/${id}`,{method:'DELETE'});
-  rState=await api('/api/reading/state');renderProg();
+// Redesenha o que o estado mudou: só os selos do card na biblioteca; a lista inteira nas outras telas
+function afterState(id){
+  refreshCardBadges(id);
+  if(curView==='prog')renderProg();else if(curView==='read')renderRead();
+  else if(curView==='queue')renderQueue();else if(curView==='lists')renderListsView();
 }
-async function doRmRead(id){
-  await fetch(`/api/reading/read/${id}`,{method:'DELETE'});
-  rState=await api('/api/reading/state');renderRead();
+// Ação desfazível: a tela muda na hora (estado local) e o servidor só recebe quando o aviso some.
+// Desfazer restaura o estado local e nada é enviado.
+const _pend=[];
+function undoable(msg,restore,commit){
+  const p={done:false};
+  p.fin=async()=>{if(p.done)return;p.done=true;clearTimeout(p.t);_pend.splice(_pend.indexOf(p),1);
+    try{await commit()}catch{toast('Não deu para salvar a mudança.','error')}};
+  p.t=setTimeout(p.fin,5200);_pend.push(p);
+  toast(msg,'info',{ms:5000,action:{label:'Desfazer',fn:()=>{
+    if(p.done)return;p.done=true;clearTimeout(p.t);_pend.splice(_pend.indexOf(p),1);restore();}}});
 }
-async function doRmQ(id){
-  await fetch(`/api/reading/queue/${id}`,{method:'DELETE'});
-  rState=await api('/api/reading/state');renderQueue();autoQueueSync();
+const flushPending=()=>Promise.all(_pend.slice().map(p=>p.fin()));
+window.addEventListener('pagehide',()=>{_pend.slice().forEach(p=>p.fin())});
+const delKA=u=>fetch(u,{method:'DELETE',keepalive:true}).then(r=>{if(!r.ok)throw 0});
+function doRmProg(id){
+  const old=rState.in_progress[id];if(!old)return;
+  delete rState.in_progress[id];afterState(id);
+  undoable('Progresso removido.',()=>{rState.in_progress[id]=old;afterState(id)},()=>delKA(`/api/reading/progress/${id}`));
+}
+function doRmRead(id){
+  const old=rState.read[id];if(!old)return;
+  delete rState.read[id];afterState(id);
+  undoable('Tirada das lidas.',()=>{rState.read[id]=old;afterState(id)},()=>delKA(`/api/reading/read/${id}`));
+}
+function doRmQ(id){
+  const i=rState.queue.findIndex(q=>q.id===id);if(i<0)return;
+  const old=rState.queue.splice(i,1)[0];afterState(id);
+  undoable('Tirada da fila.',()=>{rState.queue.splice(i,0,old);afterState(id)},
+    ()=>delKA(`/api/reading/queue/${id}`).then(()=>autoQueueSync()));
 }
 
 // ── Context menu ───────────────────────────────────────────────────────────────
 let lpTimer=null;
-function attachCtx(root){
-  root.querySelectorAll('.card, .fcrd[data-type="folder"]').forEach(el=>{
-    el.addEventListener('contextmenu',e=>{e.preventDefault();showCtx(e.clientX,e.clientY,el)});
-    el.addEventListener('touchstart',e=>{lpTimer=setTimeout(()=>{const t=e.touches[0];showCtx(t.clientX,t.clientY,el);},600);},{passive:true});
-    el.addEventListener('touchend',()=>clearTimeout(lpTimer),{passive:true});
-    el.addEventListener('touchmove',()=>clearTimeout(lpTimer),{passive:true});
-  });
-}
+function attachCtx(){}   // o menu agora é delegado no documento (vale em todas as telas)
+const CTX_SEL='.card[data-id],.fcrd[data-type="folder"]';
+let lpSwallow=false;
+document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest(CTX_SEL);if(!el)return;
+  e.preventDefault();showCtx(e.clientX,e.clientY,el);
+});
+document.addEventListener('touchstart',e=>{
+  lpSwallow=false;
+  const el=e.target.closest(CTX_SEL);clearTimeout(lpTimer);if(!el||e.touches.length!==1)return;
+  const t=e.touches[0],x=t.clientX,y=t.clientY;
+  lpTimer=setTimeout(()=>{lpSwallow=true;showCtx(x,y,el);},550);
+},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTimer),{passive:true}));
+// o "clique" que o navegador dispara ao soltar o toque longo não pode abrir a HQ nem fechar o menu
+// (vale só para esse toque: o próximo toque zera a trava)
+document.addEventListener('click',e=>{if(lpSwallow){lpSwallow=false;e.stopPropagation();e.preventDefault();}},true);
 function showCtx(x,y,el){
   if(selectMode)return;
   const isFolder=el.dataset.type==='folder';
@@ -2990,6 +3067,7 @@ function showCtx(x,y,el){
   document.getElementById('ctx-dlfrm').style.display=
     (isFolder&&Object.values(offIdx).some(v=>v.parent===ctxTarget.id))?'flex':'none';
   document.getElementById('ctx-prem').style.display=(!isFolder&&ip)?'flex':'none';
+  document.getElementById('ctx-unread').style.display=(!isFolder&&ir)?'flex':'none';
   buildListsSubmenu();
   const ctx=document.getElementById('ctx');
   // Separadores: some o que ficaria no começo, no fim ou dobrado
@@ -3191,15 +3269,17 @@ document.getElementById('ctx-rate').onclick=async()=>{
 document.getElementById('ctx-qadd').onclick=async()=>{
   const id=ctxTarget?.id,name=ctxTarget?.name;
   if(id)await fetch('/api/reading/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:id,name})});
-  rState=await api('/api/reading/state');hideCtx();refreshCardBadges(id);autoQueueSync();};
+  rState=await api('/api/reading/state');hideCtx();afterState(id);autoQueueSync();};
 document.getElementById('ctx-qrem').onclick=async()=>{
   const id=ctxTarget?.id;
   if(id)await fetch(`/api/reading/queue/${id}`,{method:'DELETE'});
-  rState=await api('/api/reading/state');hideCtx();refreshCardBadges(id);autoQueueSync();};
+  rState=await api('/api/reading/state');hideCtx();afterState(id);autoQueueSync();};
 document.getElementById('ctx-read').onclick=async()=>{
   const id=ctxTarget?.id,name=ctxTarget?.name;
+  hideCtx();
   if(id)await fetch('/api/reading/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file_id:id,name})});
-  rState=await api('/api/reading/state');hideCtx();refreshCardBadges(id);};
+  rState=await api('/api/reading/state');afterState(id);toast('Marcada como lida.','success');};
+document.getElementById('ctx-unread').onclick=()=>{const id=ctxTarget?.id;hideCtx();if(id)doRmRead(id);};
 document.getElementById('ctx-dl').onclick=()=>{
   if(!ctxTarget)return;
   const{id,name}=ctxTarget;
@@ -3250,8 +3330,7 @@ document.getElementById('ctx-dlrm').onclick=async()=>{
 };
 document.getElementById('ctx-prem').onclick=async()=>{
   const id=ctxTarget?.id;
-  if(id)await fetch(`/api/reading/progress/${id}`,{method:'DELETE'});
-  rState=await api('/api/reading/state');hideCtx();refreshCardBadges(id);};
+  hideCtx();if(id)doRmProg(id);};
 // Atualiza apenas os badges (lida/fila/progresso) de um card, sem recarregar capas.
 function refreshCardBadges(id){
   if(!id)return;
@@ -3354,21 +3433,27 @@ const HELP=[
   <ul>
    <li>Use a <b>trilha</b> no topo da pasta (ex.: Marvel › Vingadores) para voltar.</li>
    <li>Numa pasta de série aparece uma faixa com o progresso e o botão <b>Continuar série</b>.</li>
-   <li><b>Ordenar</b> (A→Z, recentes, tamanho, melhor nota) e <b>Filtrar</b> (não lidas, em andamento, na fila…).</li>
+   <li><b>Ordenar</b> (nome, recentes, tamanho, melhor nota) e <b>Filtrar</b> (não lidas, em andamento, na fila…).</li>
    <li><b>Agrupar séries</b> junta volumes da mesma série num card só.</li>
    <li><b>Selecionar</b> marca várias HQs de uma vez para mandar para a fila, para uma lista ou marcar como lidas.</li>
+   <li><b>Capas menores</b> mostra mais capas por linha. A escolha vale só para este aparelho.</li>
   </ul>
   <h4>Menu de opções</h4>
-  <p><b>PC:</b> clique com o botão direito. <b>iPad/celular:</b> segure o dedo sobre a capa.</p>
+  <p><b>PC:</b> clique com o botão direito. <b>iPad/celular:</b> segure o dedo sobre a capa. O menu funciona em todas as telas
+  (Início, Bibliotecas, Em andamento, Lidas, Fila, Listas). Em Lidas, Fila e Em andamento, no PC, passar o mouse sobre a capa
+  mostra os atalhos mais usados e o botão <b>⋯</b>, que abre o mesmo menu.</p>
   <table class="hlp-tbl"><tr><th>Em uma HQ</th><th></th></tr>
    <tr><td>Adicionar a uma lista</td><td>Adiciona ou tira de uma lista (as que já contêm a HQ aparecem marcadas)</td></tr>
    <tr><td>Avaliar</td><td>Dá uma nota de 1 a 5 estrelas</td></tr>
    <tr><td>Fila</td><td>Coloca (ou tira) da fila “ler a seguir”</td></tr>
    <tr><td>Marcar como lida</td><td>Manda para Lidas sem abrir</td></tr>
+   <tr><td>Baixar neste aparelho</td><td>Guarda a HQ para ler sem rede (veja <b>iPad e celular</b>)</td></tr>
+   <tr><td>Tirar das lidas</td><td>Devolve a HQ para “não lida”</td></tr>
    <tr><td>Remover progresso</td><td>Zera a leitura dessa HQ</td></tr></table>
+  <p>Ao tirar algo das lidas, da fila, de uma lista ou remover o progresso, aparece um aviso com <b>Desfazer</b> por alguns segundos.</p>
   <table class="hlp-tbl"><tr><th>Em uma pasta</th><th></th></tr>
    <tr><td>Atualizar capa</td><td>Procura de novo a capa automática</td></tr>
-   <tr><td>Alterar capa</td><td>Escolhe uma imagem sua (recorte 2:3)</td></tr>
+   <tr><td>Trocar capa</td><td>Escolhe uma imagem sua (recorte 2:3)</td></tr>
    <tr><td>Marcar pasta como lida</td><td>Marca tudo dentro dela, inclusive subpastas</td></tr></table>
   <h4>Pesquisar</h4>
   <p>Campo <b>Pesquisar</b> no topo: procura pelo nome no Drive e nas pastas locais.
@@ -3442,18 +3527,23 @@ const HELP=[
 ];
 let helpTab='start';
 function renderHelp(){
-  document.getElementById('hlp-tabs').innerHTML=HELP.map(x=>
-    `<button class="hlp-tab${x.k===helpTab?' on':''}" role="tab" aria-selected="${x.k===helpTab}" data-hk="${x.k}">${x.t}</button>`).join('');
+  const tabs=document.getElementById('hlp-tabs');
+  if(!tabs.querySelector('.hlp-tab'))tabs.innerHTML='<span class="gl-ind" id="hlp-ind"></span>'+HELP.map(x=>
+    `<button class="hlp-tab" role="tab" data-hk="${x.k}">${x.t}</button>`).join('');
+  tabs.querySelectorAll('.hlp-tab').forEach(t=>{const on=t.dataset.hk===helpTab;
+    t.classList.toggle('on',on);t.setAttribute('aria-selected',on);});
+  const on=tabs.querySelector('.hlp-tab.on');
+  if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  glide(document.getElementById('hlp-ind'),on);
   const b=document.getElementById('hlp-body'),it=HELP.find(x=>x.k===helpTab)||HELP[0];
   b.innerHTML=it.h;b.scrollTop=0;
   b.classList.remove('vin');void b.offsetWidth;b.classList.add('vin');
 }
 function openHelp(tab){
   if(tab)helpTab=tab;
-  renderHelp();
+  const ind=document.getElementById('hlp-ind');if(ind)ind.style.opacity='0';
   document.getElementById('hlpov').classList.add('on');
-  const on=document.querySelector('#hlp-tabs .hlp-tab.on');
-  if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  renderHelp();
 }
 function closeHelp(){document.getElementById('hlpov').classList.remove('on')}
 document.getElementById('hlp-tabs').addEventListener('click',e=>{
@@ -3988,7 +4078,9 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 // interpolados em strings JS inline — usa-se delegação por data-act.
 const ea=esc;
 const enc=s=>encodeURIComponent(s);
-const api=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+// Antes de reler estado/listas do servidor, grava o que estava esperando o "Desfazer"
+const api=async p=>{if(_pend.length&&/^\/api\/(reading\/state|lists|stats)/.test(p))await flushPending();
+  const r=await fetch(p);if(!r.ok)throw new Error(r.status);return r.json()};
 
 // ── Toasts & diálogos (substituem alert/confirm/prompt nativos) ─────────────────
 // opts.action={label,fn}: botão no aviso (ex.: Desfazer); opts.ms: tempo na tela
@@ -4159,6 +4251,7 @@ function dispatchAct(el){
     case 'rmread':   doRmRead(d.id); break;
     case 'rate':     rateDialog(d.id,d.name,null).then(ch=>{if(ch&&curView==='read')renderRead()}); break;
     case 'rmq':      doRmQ(d.id); break;
+    case 'more':     {const c=el.closest(CTX_SEL),r=el.getBoundingClientRect();if(c)setTimeout(()=>showCtx(r.left+r.width/2,r.bottom+4,c),0);} break;
     case 'rmlist':   rmFromList(d.lid,d.id); break;
     case 'rnfolder': rnFolder(d.id,d.name); break;
     case 'rnlist':   startRnList(d.id,d.name); break;
