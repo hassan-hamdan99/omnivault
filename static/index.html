@@ -178,9 +178,10 @@ header{position:sticky;top:0;z-index:100;background:rgba(15,17,21,.95);
 /* ── Search panel ─────────────────────────────────────────────────────── */
 #sp{display:none;flex-direction:column;position:absolute;
   top:var(--hh);left:220px;right:0;bottom:0;background:var(--bg);z-index:80;
-  padding:.75rem 1rem;overflow-y:auto}
+  padding:1.1rem 1.4rem 2rem;overflow-y:auto}
 #sp.on{display:flex}
-.sst{color:var(--mt);font-size:.83rem;margin-bottom:.6rem}
+.sst{color:var(--mt);font-size:.9rem;margin-bottom:1rem}
+#sg{transition:opacity var(--t-fast)}#sg.stale{opacity:.45}
 
 /* ── Library view ─────────────────────────────────────────────────────── */
 main{padding:.2rem .9rem 2rem}
@@ -251,6 +252,15 @@ body.dense .ct,body.dense .ft{font-size:.78rem}
 @media(hover:none){.touch-hint{display:block}}
 /* Rótulos acima de um destaque: caixa normal (a 1ª letra sobe), sem espaçamento de "etiqueta" */
 .hban-k::first-letter,.qnext-k::first-letter,.pban-k::first-letter{text-transform:uppercase}
+#content{transition:opacity var(--t-fast)}
+#content.stale{opacity:.45;pointer-events:none}
+.grid.skel .card{animation:none;cursor:default}
+.sk-t{height:.84rem;width:72%;margin-top:.6rem;border-radius:var(--r-s);background:var(--sf)}
+.empty>.ico{color:var(--mt);margin-bottom:.4rem}
+/* Volta do leitor: a capa que você acabou de ler pisca um contorno */
+.bk-ring{position:absolute;inset:-5px;border:2px solid var(--ac);border-radius:calc(var(--r-m) + 4px);pointer-events:none;z-index:5;
+  animation:bkring 1.8s ease-out both}
+@keyframes bkring{0%,35%{opacity:1}100%{opacity:0}}
 /* Notas (estrelas) */
 .cstars{font-size:.72rem;color:var(--gold);margin-top:.2rem;letter-spacing:.08em}
 .rate-row{display:flex;gap:.25rem;justify-content:center;margin:.5rem 0 .2rem}
@@ -970,6 +980,17 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .swt[aria-checked="true"]:active .swt-k{transform:translateX(20px) scaleX(1.22)}
 .swt:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 
+/* Botão em andamento / resultado. O ícone do resultado entra com crossfade, leve blur e escala
+   (elemento de 16 px, uma vez por ação). */
+.bspin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:.8;
+  animation:bspin .7s linear infinite;flex-shrink:0}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.bres{display:inline-flex;line-height:0;animation:icoin .22s var(--ease) both}
+@keyframes icoin{from{opacity:0;transform:scale(.6);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sact.is-ok,.sact.is-ok .ico,.fb.sec.is-ok .ico{color:var(--success)}
+.sact.is-fail,.sact.is-fail .ico{color:var(--err)}
+.sact:disabled[data-busy]{opacity:1}
+
 /* ── Toasts ───────────────────────────────────────────────────────────── */
 #toast-wrap{position:fixed;bottom:1.1rem;left:50%;transform:translateX(-50%);
   z-index:1000;display:flex;flex-direction:column;gap:.5rem;align-items:center;
@@ -1153,7 +1174,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
   border-radius:var(--r-s);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 /* Estados vazios ilustrados */
 .empty p{line-height:1.55;max-width:340px}
-@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind,.swt-k{transition:none}#ctx.on,.ov.on,.ov.on>.modal,.ov.out,.ov.out>.modal,.toast{animation:none}
+@media(prefers-reduced-motion:reduce){.seg-ind,.sb-ind,.swt-k,.gl-ind,#content,#sg{transition:none}.bres,.bk-ring{animation:none}#ctx.on,.ov.on,.ov.on>.modal,.ov.out,.ov.out>.modal,.toast{animation:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;
     transition-duration:.01ms!important}
 }
@@ -1793,6 +1814,15 @@ async function init(){
   flushSyncQ();   // despacha progresso/notas feitos offline (não bloqueia o boot)
   autoQueueSync(); // fila → aparelho (se a opção estiver ligada neste aparelho)
 
+  // Voltando do leitor: mesma tela, mesma rolagem, e a capa lida ganha um contorno por um instante
+  let back=null;try{back=JSON.parse(sessionStorage.getItem('cs_back')||'null')}catch{}
+  sessionStorage.removeItem('cs_back');
+  if(back&&back.v&&back.v!=='lib'&&document.getElementById('view-'+back.v)){
+    const sv=sessionStorage.getItem(NAV);
+    if(sv){try{const nav=JSON.parse(sv),ix=roots.findIndex(r=>r.id===nav.rootId);
+      if(ix>=0){activeRoot=roots[ix];folderStack=nav.stack||[];renderTabs();renderBcrumb();}}catch{}}
+    sw(back.v);restoreBack(back);return;
+  }
   const saved=sessionStorage.getItem(NAV);
   if(saved){
     try{
@@ -1804,6 +1834,7 @@ async function init(){
         document.querySelectorAll('.tab').forEach((b,i)=>{if(i!==idx)b.classList.remove('active')});
         renderBcrumb();
         sw('lib'); // carrega a pasta corrente a partir do folderStack
+        if(back)restoreBack(back);
         return;
       }
     }catch{}
@@ -1828,12 +1859,12 @@ async function loadNetInfo(){
     const url=`http://${n.ip}:${n.port}`;
     document.getElementById('h-net-url').textContent=url;
     const btn=document.getElementById('h-net-copy');
-    btn.innerHTML=ic('copy',13)+'Copiar';
+    btn.innerHTML=ic('copy',14)+'Copiar';
     btn.onclick=async()=>{
       const ok=await copyText(url);
-      btn.innerHTML=ok?ic('check',13)+'Copiado!':ic('x',13)+'Erro';
-      if(ok)toast('Endereço copiado — cole no navegador do celular (mesmo Wi-Fi).','success');
-      setTimeout(()=>{btn.innerHTML=ic('copy',13)+'Copiar'},1800);
+      btn.innerHTML=`<span class="bres">${ic(ok?'check':'alert',14)}</span>`+(ok?'Copiado':'Não copiou');
+      if(!ok)toast('Não deu para copiar. Digite o endereço no outro aparelho.','error');
+      setTimeout(()=>{btn.innerHTML=ic('copy',14)+'Copiar'},1800);
     };
     document.getElementById('h-net').classList.add('on');
     _netLoaded=true;
@@ -2255,16 +2286,15 @@ function updateDriveSV(){
     b.textContent='Conectar';b.classList.add('pri');
   }
 }
-async function exportState(){
-  try{
+function exportState(){
+  btnRun(document.getElementById('sv-exp'),async()=>{
     const s=await api('/api/reading/state');
     const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
     a.download=`omnivault-backup-${(curProf()?.name||'perfil').replace(/[^\w-]+/g,'_')}.json`;a.click();
     URL.revokeObjectURL(a.href);
-    toast('Backup exportado.','success');
-  }catch{toast('Erro ao exportar.','error');}
+  },{busy:'Exportando…',done:'Exportado'});
 }
 async function importState(input){
   const file=input.files[0];if(!file)return;
@@ -2280,17 +2310,13 @@ async function importState(input){
   }catch{toast('Arquivo de backup inválido.','error');}
   input.value='';
 }
-async function evictFromView(btn){
-  if(btn){btn.textContent='Limpando…';btn.disabled=true;}
-  await fetch('/api/cache/evict',{method:'POST'});
-  await loadSettingsView();
-  if(btn){btn.textContent='Limpar';btn.disabled=false;}
+function evictFromView(btn){
+  btnRun(btn,async()=>{const r=await fetch('/api/cache/evict',{method:'POST'});await loadSettingsView();return r.ok},
+    {busy:'Limpando…',done:'Limpo'});
 }
-async function warmupFromView(){
-  const b=document.getElementById('sv-wu-btn');
-  b.textContent='Gerando…';b.disabled=true;
-  await fetch('/api/warmup',{method:'POST'});
-  setTimeout(()=>{b.textContent='Pré-gerar';b.disabled=false},3000);
+function warmupFromView(){
+  btnRun(document.getElementById('sv-wu-btn'),async()=>(await fetch('/api/warmup',{method:'POST'})).ok,
+    {busy:'Iniciando…',done:'Gerando em segundo plano'});
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
@@ -2338,6 +2364,35 @@ async function sw(v){
   if(v==='settings')loadSettingsView();
 }
 
+function restoreBack(b){
+  const view=document.getElementById('view-'+b.v);if(!view)return;
+  let n=0;
+  const tick=()=>{
+    const card=view.querySelector(`.card[data-id="${CSS.escape(b.id)}"]`);
+    if(!card){if(++n<40)setTimeout(tick,100);return}
+    view.scrollTop=b.y||0;
+    const r=card.getBoundingClientRect(),vr=view.getBoundingClientRect();
+    if(r.bottom<vr.top+40||r.top>vr.bottom-40)card.scrollIntoView({block:'center'});
+    const cw=card.querySelector('.cw');if(!cw)return;
+    const ring=document.createElement('span');ring.className='bk-ring';
+    const host=card;host.style.position='relative';
+    ring.style.inset='-5px -5px auto -5px';ring.style.height=(cw.offsetHeight+10)+'px';
+    host.appendChild(ring);setTimeout(()=>ring.remove(),1900);
+  };
+  tick();
+}
+// Botão vira o andamento e depois o resultado (sem mudar de largura). fn devolve true/false ou lança.
+async function btnRun(btn,fn,{busy='Aguarde…',done='Pronto',fail='Não deu certo'}={}){
+  if(!btn||btn.dataset.busy)return;
+  const html=btn.innerHTML,w=btn.offsetWidth;
+  btn.dataset.busy='1';btn.disabled=true;btn.style.minWidth=w+'px';
+  btn.innerHTML=`<span class="bspin" aria-hidden="true"></span><span>${busy}</span>`;
+  let ok=true;try{ok=(await fn())!==false}catch{ok=false}
+  btn.innerHTML=`<span class="bres">${ic(ok?'check':'alert',16)}</span><span>${ok?done:fail}</span>`;
+  btn.classList.add(ok?'is-ok':'is-fail');
+  setTimeout(()=>{btn.innerHTML=html;btn.disabled=false;btn.style.minWidth='';btn.classList.remove('is-ok','is-fail');delete btn.dataset.busy;},1400);
+  return ok;
+}
 // Densidade da grade, por aparelho
 function toggleDense(on){
   const v=on===undefined?!document.body.classList.contains('dense'):on;
@@ -2420,9 +2475,7 @@ async function loadRoot(){
   }catch(e){
     if(e.message==='401'){driveConnected=false;renderTabs();updateDriveStatus();loadRoot();return;}
     console.error('[loadRoot]',e);
-    document.getElementById('content').innerHTML=
-      `<div style="padding:2rem;color:var(--err,#f66)">Erro ao carregar: ${e.message||e}</div>`;
-    document.getElementById('empty').classList.remove('on');
+    showLoadError('esta biblioteca',e,loadRoot);
   }
 }
 
@@ -2439,9 +2492,7 @@ async function loadFolder(fid){
   }catch(e){
     if(e.message==='401'){driveConnected=false;renderTabs();updateDriveStatus();loadRoot();return;}
     console.error('[loadFolder]',e);
-    document.getElementById('content').innerHTML=
-      `<div style="padding:2rem;color:var(--err,#f66)">Erro ao carregar pasta: ${e.message||e}</div>`;
-    document.getElementById('empty').classList.remove('on');
+    showLoadError('esta pasta',e,()=>loadFolder(fid));
   }
 }
 
@@ -2587,18 +2638,36 @@ function renderFolderStrip(cavg){
 }
 
 // ── Render ─────────────────────────────────────────────────────────────────────
+// Carga rápida não pisca: o conteúdo anterior fica esmaecido e o esqueleto (mesma grade,
+// mesma altura de título) só entra se a resposta demorar mais de 150 ms.
+let _skT=null;
+function clearSkel(){clearTimeout(_skT);_skT=null;document.getElementById('content').classList.remove('stale');}
 function showSkel(){
+  const area=document.getElementById('content');
+  document.getElementById('empty').classList.remove('on');
+  clearTimeout(_skT);area.classList.add('stale');
+  _skT=setTimeout(()=>{
+    document.getElementById('fstrip').innerHTML='';
+    area.classList.remove('stale');
+    area.innerHTML='<div class="grid skel" aria-hidden="true">'+
+      Array.from({length:14},()=>'<div class="card"><div class="cw"><div class="cph sh"></div></div><div class="sk-t"></div></div>').join('')+'</div>';
+  },150);
+}
+// Erro com saída: diz o que houve e deixa tentar de novo
+let _retry=null;
+function showLoadError(what,e,retry){
+  clearSkel();_retry=retry;
+  const off=!navigator.onLine||/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message||e));
   document.getElementById('fstrip').innerHTML='';
   document.getElementById('empty').classList.remove('on');
-  document.getElementById('content').innerHTML=
-    '<div class="slbl">Carregando...</div><div class="grid">'+
-    Array.from({length:16},()=>`<div class="card"><div class="cw">
-      <div class="cph sh"></div></div>
-      <div style="height:.78rem;background:var(--sf);border-radius:4px;width:70%;margin-top:2px"></div>
-    </div>`).join('')+'</div>';
+  document.getElementById('content').innerHTML=`<div class="empty on">${ic('alert',40)}
+    <p><b>Não deu para abrir ${what}</b>${off?'Sem resposta do servidor. Confira se o Omnivault está aberto no PC e se este aparelho está na mesma Wi-Fi.'
+      :'O servidor respondeu com erro'+(e&&e.message?` (${esc(e.message)})`:'')+'.'}</p>
+    <button class="sact" onclick="_retry&&_retry()">${ic('refresh',16)}Tentar de novo</button></div>`;
 }
 
 function renderContent(folders,comics){
+  clearSkel();
   const area=document.getElementById('content'),empty=document.getElementById('empty');
   // Pastas respeitam o mesmo filtro (por data via modifiedTime; por tamanho
   // caem para ordem de nome, pois pastas não têm tamanho).
@@ -3353,43 +3422,72 @@ function hideCtx(){document.getElementById('ctx').classList.remove('on');
   document.getElementById('ctx-list-sub').classList.remove('on');ctxTarget=null}
 
 // ── Search ─────────────────────────────────────────────────────────────────────
+let _sTok=0;
 document.getElementById('search').addEventListener('input',e=>{
   const q=e.target.value.trim();
   document.getElementById('scl').classList.toggle('on',q.length>0);
   if(!q){closeSP();return}
   document.getElementById('sp').classList.add('on');
-  document.getElementById('ss').textContent=q.length<2?'Digite pelo menos 2 caracteres...':'Pesquisando...';
-  document.getElementById('sg').innerHTML='';
+  const sg=document.getElementById('sg');
+  document.getElementById('ss').textContent=q.length<2?'Digite pelo menos 2 letras.':'Procurando…';
+  if(q.length<2)sg.innerHTML='';else sg.classList.add('stale');
   clearTimeout(stTimer);
   if(q.length<2)return;
-  stTimer=setTimeout(()=>runSearch(q),500);
+  stTimer=setTimeout(()=>runSearch(q),250);
 });
 async function runSearch(q){
+  const tok=++_sTok;
+  const ss=document.getElementById('ss'),sg=document.getElementById('sg');
   try{
-    let results=[];
-    const hasDriveRoot=roots.some(r=>r.type==='drive');
-    if(hasDriveRoot){const dr=await api(`/api/search?q=${encodeURIComponent(q)}`);results=results.concat(dr.results||[]);}
+    // Um grupo por origem (Google Drive e cada pasta local), na ordem das bibliotecas
+    const groups=[];
+    if(roots.some(r=>r.type==='drive')&&driveConnected){
+      try{const dr=await api(`/api/search?q=${encodeURIComponent(q)}`);if((dr.results||[]).length)groups.push(['Google Drive',dr.results]);}catch{}
+    }
     for(const r of roots){
       if(r.type==='local'){
-        try{const lr=await api(`/api/local/search?path=${enc(r.local_path)}&q=${encodeURIComponent(q)}`);results=results.concat(lr.results||[]);}catch{}
+        try{const lr=await api(`/api/local/search?path=${enc(r.local_path)}&q=${encodeURIComponent(q)}`);
+          if((lr.results||[]).length)groups.push([r.name,lr.results]);}catch{}
       }
     }
-    const ss=document.getElementById('ss'),sg=document.getElementById('sg');
-    if(!results.length){ss.textContent=`Sem resultados para "${q}"`;return}
-    ss.textContent=`${results.length} resultado${results.length!==1?'s':''} para "${q}"`;
-    sg.innerHTML=results.map(c=>{
-      const title=c.name.replace(/\.[^.]+$/,'');
-      return `<div class="card" data-act="open" data-id="${c.id}" data-name="${ea(c.name)}" title="${ea(c.name)}">
-        <div class="cw"><div class="cph sh"></div>
-          <img data-cover="/api/comics/${c.id}/cover" alt="${ea(title)}">
-          ${odotHTML(c.id,false)}
-          ${badge(c)}</div>
-        <div class="ct">${esc(title)}</div></div>`;
-    }).join('');
+    if(tok!==_sTok)return;          // já chegou uma busca mais nova
+    sg.classList.remove('stale');
+    const total=groups.reduce((a,g)=>a+g[1].length,0);
+    if(!total){sg.innerHTML='';ss.textContent=`Nada encontrado para “${q}”.`;return}
+    ss.textContent=`${total} resultado${total!==1?'s':''} para “${q}”`+
+      (matchMedia('(hover:hover)').matches?' · ↓ para percorrer, Enter para abrir':'');
+    sg.innerHTML=groups.map(([name,list])=>
+      (groups.length>1?`<div class="mgrp">${esc(name)} <span>${list.length}</span></div>`:'')+
+      list.map(c=>{
+        const title=c.name.replace(/\.[^.]+$/,'');
+        return `<div class="card" tabindex="0" data-act="open" data-id="${c.id}" data-name="${ea(c.name)}" title="${ea(c.name)}">
+          <div class="cw"><div class="cph sh"></div>
+            <img data-cover="/api/comics/${c.id}/cover" alt="${ea(title)}">
+            ${odotHTML(c.id,false)}
+            ${badge(c)}</div>
+          <div class="ct">${esc(title)}</div></div>`;
+      }).join('')).join('');
     loadCovers(sg);
-    attachCtx(sg);
-  }catch{document.getElementById('ss').textContent='Erro na pesquisa.'}
+  }catch{if(tok===_sTok){sg.classList.remove('stale');ss.textContent='Não deu para pesquisar agora.';}}
 }
+// Teclado: ↓ sai do campo para o 1º resultado; setas andam pela grade; Esc volta ao campo
+document.getElementById('search').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){const c=document.querySelector('#sg .card');if(c){e.preventDefault();c.focus();}}
+  else if(e.key==='Escape'){clearSrch();e.target.blur();}
+});
+document.getElementById('sg').addEventListener('keydown',e=>{
+  const cur=e.target.closest('.card');if(!cur)return;
+  const cards=[...document.querySelectorAll('#sg .card')],i=cards.indexOf(cur);
+  const cols=cards.filter(c=>c.offsetTop===cards[0].offsetTop).length||1;
+  let j=i;
+  if(e.key==='ArrowRight')j=i+1;else if(e.key==='ArrowLeft')j=i-1;
+  else if(e.key==='ArrowDown'){const x=cur.offsetLeft;j=cards.findIndex((c,k)=>k>i&&c.offsetLeft===x);if(j<0)j=i;}
+  else if(e.key==='ArrowUp'){const x=cur.offsetLeft;j=-1;for(let k=i-1;k>=0;k--)if(cards[k].offsetLeft===x){j=k;break}
+    if(j<0){e.preventDefault();document.getElementById('search').focus();return}}
+  else if(e.key==='Escape'){e.preventDefault();document.getElementById('search').focus();return}
+  else return;
+  e.preventDefault();if(cards[j]){cards[j].focus();cards[j].scrollIntoView({block:'nearest'});}
+});
 function clearSrch(){document.getElementById('search').value='';document.getElementById('scl').classList.remove('on');closeSP()}
 function closeSP(){document.getElementById('sp').classList.remove('on');document.getElementById('sg').innerHTML=''}
 document.addEventListener('keydown',e=>{
@@ -3457,7 +3555,9 @@ const HELP=[
    <tr><td>Marcar pasta como lida</td><td>Marca tudo dentro dela, inclusive subpastas</td></tr></table>
   <h4>Pesquisar</h4>
   <p>Campo <b>Pesquisar</b> no topo: procura pelo nome no Drive e nas pastas locais.
-  No PC, <kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> vão direto para a busca.</p>
+  No PC, <kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> vão direto para a busca; <kbd>↓</kbd> leva aos resultados, as setas andam
+  pela grade, <kbd>Enter</kbd> abre e <kbd>Esc</kbd> fecha. Os resultados vêm separados por origem (Google Drive e cada pasta local).</p>
+  <p>Ao sair do leitor você volta para a mesma tela e o mesmo ponto da grade; a capa que acabou de ler pisca um contorno.</p>
   <p>No PC, parar o mouse sobre uma capa mostra o total de páginas (ou quanto você já leu).</p>`},
  {k:'reader',t:'Leitor',h:`
   <table class="hlp-tbl"><tr><th>Ação</th><th>PC</th><th>iPad / celular</th></tr>
@@ -3650,6 +3750,7 @@ function openComic(id,name,src){
   const parent=curView==='lib'?currentFolderId()
     :((rState.ratings||{})[id]?.parent||offIdx[id]?.parent||null);
   localStorage.setItem('cs_current',JSON.stringify({id,name,parent,p:curProfile}));
+  try{sessionStorage.setItem('cs_back',JSON.stringify({v:curView,id,y:document.getElementById('view-'+curView)?.scrollTop||0}))}catch{}
   zoomToReader(src).then(()=>{window.location.href='/reader.html'});
 }
 // A capa clicada (já carregada) cresce até o tamanho da tela por cima de um
