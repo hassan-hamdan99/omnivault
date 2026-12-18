@@ -31,86 +31,80 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Ka
 /* ── Spinner ── */
 #spin{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:.75rem;color:var(--dim);font-size:.83rem;
-  z-index:10;pointer-events:none;transition:opacity .2s}
-#spin.off{opacity:0}
+  z-index:10;pointer-events:none;transition:opacity .2s .15s}
+/* aparece só se a página demorar mais de 150 ms; some na hora */
+#spin.off{opacity:0;transition-delay:0s}
 .ring{width:34px;height:34px;border:2px solid #262D38;border-top-color:var(--accent);
   border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── Top bar ── */
+/* ── Top bar: controles sobre um degradê, sem faixa sólida ── */
 #top{position:fixed;top:0;left:0;right:0;z-index:50;
-  background:rgba(10,12,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid #1F2530;height:48px;display:flex;align-items:center;
-  padding:0 .75rem;padding-top:env(safe-area-inset-top);gap:.4rem;
-  transition:transform .25s,opacity .25s}
+  background:linear-gradient(rgba(0,0,0,.84),rgba(0,0,0,.5) 55%,transparent);
+  height:calc(76px + env(safe-area-inset-top));display:flex;align-items:flex-start;
+  padding:calc(8px + env(safe-area-inset-top)) .6rem 0;gap:.15rem;
+  transition:transform .25s,opacity .25s;pointer-events:none}
+#top>button{pointer-events:auto}
 #top.off{transform:translateY(-100%);opacity:0}
-.back{background:none;border:none;color:var(--dim);cursor:pointer;
-  display:flex;align-items:center;gap:.3rem;font-size:.82rem;font-family:'Karla',sans-serif;
-  padding:.35rem .5rem;border-radius:6px;transition:color .15s;flex-shrink:0}
-@media(hover:hover){.back:hover{color:var(--text)}}
-#top-title{flex:1;font-size:.78rem;color:var(--dim);overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.tbtn{background:none;border:1px solid #2A313D;color:var(--dim);cursor:pointer;
-  padding:.3rem .5rem;border-radius:6px;font-size:.75rem;transition:color .15s,border-color .15s;
-  font-family:'Karla',sans-serif;white-space:nowrap}
+.back,.tbtn,.nvbtn{height:40px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:none;border:none;border-radius:10px;color:rgba(245,247,250,.82);cursor:pointer;
+  font-family:'Karla',sans-serif;transition:background .12s,color .12s,transform .12s}
+.back{gap:.4rem;font-size:.9rem;font-weight:500;padding:0 .8rem 0 .5rem}
+.tbtn,.nvbtn{width:40px;padding:0}
+.back:active,.tbtn:active,.nvbtn:active:not(:disabled){transform:scale(.94)}
+#top-title{flex:1;min-width:0;font-size:.9rem;line-height:40px;color:rgba(245,247,250,.86);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;text-align:center;padding:0 .5rem;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 /* Estado ativo ≠ hover: no iPad o :hover "gruda" após o toque e fazia os
-   toggles (manga/dupla) parecerem sempre marcados. Hover só onde há rato. */
-.tbtn.on{color:var(--accent);border-color:var(--accent-dim,#C9512D);background:rgba(227,100,59,.14)}
-@media(hover:hover){.tbtn:hover{color:var(--accent);border-color:var(--accent-dim,#C9512D)}}
+   toggles (mangá/dupla) parecerem sempre marcados. Hover só onde há mouse. */
+.tbtn.on{color:var(--accent);background:rgba(227,100,59,.18)}
+@media(hover:hover){.back:hover,.tbtn:hover,.nvbtn:hover:not(:disabled){background:rgba(255,255,255,.12);color:var(--text)}
+  .tbtn.on:hover{background:rgba(227,100,59,.26);color:var(--accent)}}
 
 /* ── Bottom bar ── */
 #bot{position:fixed;bottom:0;left:0;right:0;z-index:50;
-  background:rgba(10,12,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-top:1px solid #1F2530;padding:0 .75rem;
-  padding-bottom:env(safe-area-inset-bottom);
+  background:linear-gradient(transparent,rgba(0,0,0,.5) 45%,rgba(0,0,0,.86));
+  padding:26px .6rem calc(8px + env(safe-area-inset-bottom));
   transition:transform .25s,opacity .25s}
 #bot.off{transform:translateY(100%);opacity:0}
 
-/* Progress row */
-.prog-row{display:flex;align-items:center;gap:.5rem;height:28px;padding-top:4px}
+/* Linha única: ‹  barra  "2 de 25"  › */
+.prog-row{display:flex;align-items:center;gap:.5rem;height:44px}
 /* Barra arrastável: a área de toque (#prog-hit) é bem maior que o traço fino */
 #prog-hit{flex:1;position:relative;align-self:stretch;display:flex;align-items:center;
   cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
-#prog-track{flex:1;height:4px;background:#262D38;border-radius:2px;position:relative;
+#prog-track{flex:1;height:4px;background:rgba(255,255,255,.24);border-radius:2px;position:relative;
   display:flex;transition:height .12s}
 #prog-fill{height:100%;background:var(--accent);border-radius:2px;pointer-events:none;transition:width .2s}
 #prog-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;
   border-radius:50%;background:var(--accent);pointer-events:none;transition:left .2s,transform .12s;
   box-shadow:0 0 0 3px rgba(0,0,0,.45)}
-#prog-tip{position:absolute;bottom:calc(100% + 4px);left:0;transform:translateX(-50%);
-  background:var(--bar);border:1px solid var(--bd);color:var(--text);font-size:.78rem;font-weight:700;
-  padding:.28rem .55rem;border-radius:7px;white-space:nowrap;pointer-events:none;
-  opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}
+/* Balão do arrasto: miniatura da página + número */
+#prog-tip{position:absolute;bottom:calc(100% + 6px);left:0;transform:translateX(-50%);width:90px;
+  background:var(--bar);border:1px solid var(--bd);color:var(--text);font-size:.8rem;font-weight:600;
+  padding:4px 4px 5px;border-radius:10px;text-align:center;white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#prog-pvw{width:80px;height:120px;border-radius:6px;background:#262D38;margin-bottom:4px;overflow:hidden}
+#prog-pv{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .15s}
+#prog-pv.ok{opacity:1}
 #prog-hit.drag #prog-fill,#prog-hit.drag #prog-thumb{transition:none}
 #prog-hit.drag #prog-thumb{transform:translate(-50%,-50%) scale(1.4)}
 #prog-hit.drag #prog-tip{opacity:1}
 @media(hover:hover){#prog-hit:hover #prog-track{height:6px}}
 /* Modo mangá: a barra corre da direita p/ a esquerda, como a leitura */
-.prog-row.rtl{flex-direction:row-reverse}
 .prog-row.rtl #prog-track{flex-direction:row-reverse}
-.plabel{font-size:.7rem;color:var(--dim);white-space:nowrap}
+#page-ctr{font-size:.86rem;color:var(--text);min-width:64px;text-align:center;white-space:nowrap;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#page-ctr .tot{color:rgba(245,247,250,.6)}
+.nvbtn:disabled{opacity:.3;cursor:default}
 
 /* Brightness row */
-#bright-row{display:none;align-items:center;gap:.5rem;height:28px;padding-top:2px}
+#bright-row{display:none;align-items:center;gap:.6rem;height:40px;padding:0 .6rem;color:rgba(245,247,250,.8)}
 #bright-row.on{display:flex}
-.blabel{font-size:.68rem;color:var(--dim);white-space:nowrap;flex-shrink:0}
+.blabel{display:inline-flex;flex-shrink:0}
 input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
-.blabel svg,.tbtn svg,.fp-btn svg{vertical-align:-.16em}
-.fp-btn{display:inline-flex;align-items:center;gap:.4rem}
-
-/* Nav row */
-.nav-row{display:flex;align-items:center;justify-content:center;gap:.4rem;
-  height:52px}
-.nvbtn{background:#171B22;border:1px solid #2A313D;color:var(--text);cursor:pointer;
-  padding:.45rem .75rem;border-radius:7px;font-size:1rem;line-height:1;
-  transition:background .12s}
-@media(hover:hover){.nvbtn:hover:not(:disabled){background:#2A313D}}
-.nvbtn:disabled{opacity:.25;cursor:default}
-#page-ctr{font-size:.85rem;color:var(--text);min-width:72px;text-align:center}
-#page-ctr .tot{color:var(--dim)}
 
 /* ── Zoom indicator ── */
-#zoom-ind{position:fixed;top:56px;left:50%;transform:translateX(-50%);
+#zoom-ind{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
   background:rgba(0,0,0,.75);color:var(--accent);font-size:.75rem;font-weight:600;
   padding:.25rem .65rem;border-radius:20px;pointer-events:none;
   transition:opacity .3s;opacity:0;z-index:40}
@@ -118,18 +112,21 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 
 /* ── Indicador de página (transitório, não tapa a leitura) ── */
 #page-ind{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;
-  transform:translateX(-50%);background:rgba(0,0,0,.72);color:var(--dim);
-  font-size:.72rem;padding:.22rem .65rem;border-radius:20px;pointer-events:none;
+  transform:translateX(-50%);background:rgba(0,0,0,.72);color:rgba(245,247,250,.8);
+  font-size:.76rem;font-variant-numeric:tabular-nums;padding:.25rem .7rem;border-radius:20px;pointer-events:none;
   opacity:0;transition:opacity .25s;z-index:40}
 #page-ind.show{opacity:1}
 
 /* ── Estrelas no popup de fim ── */
-.fp-stars{display:flex;gap:.2rem;justify-content:center;margin-top:.9rem}
+.fp-stars{display:flex;gap:.1rem;justify-content:center;margin-top:1rem}
 .fp-star{background:none;border:none;font-size:1.7rem;line-height:1;color:#3A4352;
-  cursor:pointer;padding:.05rem .15rem;transition:color .12s,transform .12s}
+  cursor:pointer;padding:.25rem .3rem;transition:color .12s,transform .12s}
 .fp-star.on{color:#D9A44A}
 @media(hover:hover){.fp-star:hover{transform:scale(1.15)}}
-.fp-rate-lbl{font-size:.7rem;color:var(--dim);margin-top:.9rem}
+.fp-rate-lbl{font-size:.8rem;color:var(--dim);margin-top:.15rem}
+.fp-k{font-size:.84rem;color:var(--dim)}
+#fp-title{font-size:1.15rem;font-weight:600;line-height:1.3;color:var(--text);margin-top:.2rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fp-nxt{font-size:.72rem;color:var(--dim);margin-top:.7rem;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .fp-nxt b{color:var(--text);font-weight:600}
@@ -149,13 +146,16 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
   align-items:center;justify-content:center;padding:1.5rem}
 #fp.on{display:flex}
 .fp-box{background:#1F2530;border:1px solid #2A313D;border-radius:14px;
-  padding:1.75rem;max-width:300px;width:100%;text-align:center}
-.fp-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem}
-.fp-btn{border:none;border-radius:8px;padding:.6rem 1.1rem;font-family:'Karla',sans-serif;
-  font-size:.88rem;font-weight:600;cursor:pointer;transition:opacity .15s;will-change:opacity}
-.fp-btn:hover{opacity:.85}
+  padding:1.5rem 1.4rem 1rem;max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.fp-btns{display:flex;flex-direction:column;gap:.5rem;margin-top:1.25rem}
+.fp-btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:none;border-radius:10px;
+  font-family:'Karla',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:opacity .15s,transform .12s}
+.fp-btn:active{transform:scale(.98)}
+@media(hover:hover){.fp-btn:hover{opacity:.88}}
 .fp-yes{background:var(--accent);color:#111}
-.fp-no{background:#1F2530;color:var(--text);border:1px solid #3A4352}
+.fp-no{background:#2A3140;color:var(--text)}
+.fp-link{background:none;color:var(--dim);height:38px;font-weight:500}
+@media(hover:hover){.fp-link:hover{opacity:1;color:var(--text)}}
 
 /* ── Popup de fim: entrada suave + cartão do próximo capítulo ── */
 #fp.on{animation:fpfade .22s ease both}
@@ -164,10 +164,10 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 @keyframes fpin{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .fp-nc{display:flex;gap:.7rem;align-items:center;text-align:left;margin-top:1rem;padding:.55rem;
   background:#171B22;border:1px solid #2A313D;border-radius:10px}
-.fp-nc img{width:40px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#262D38}
-.fp-nc span{display:block;font-size:.62rem;font-weight:700;letter-spacing:.14em;color:var(--accent);margin-bottom:.2rem}
+.fp-nc img{width:44px;height:66px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#262D38}
+.fp-nc span{display:block;font-size:.76rem;color:var(--dim);margin-bottom:.15rem}
 .fp-nc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:.8rem;font-weight:600;color:var(--text);line-height:1.3}
+  font-size:.88rem;font-weight:600;color:var(--text);line-height:1.3}
 
 /* ── "Retomando da pág. X" (some sozinho; botão volta ao início) ── */
 #resume{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));z-index:60;
@@ -179,14 +179,25 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 #resume button{background:#2A313D;border:none;color:var(--text);border-radius:18px;cursor:pointer;
   padding:.4rem .8rem;font-family:'Karla',sans-serif;font-size:.76rem;font-weight:600}
 @media(hover:hover){#resume button:hover{background:#34404F}}
-@media(prefers-reduced-motion:reduce){#fp.on,#fp.on .fp-box{animation:none}}
+@media(prefers-reduced-motion:reduce){#fp.on,#fp.on .fp-box,#hint.on{animation:none}}
 
-/* ── Toque (iPad/iPhone): alvos maiores nas barras ── */
+/* ── Dica das zonas de toque (só na 1ª vez neste aparelho) ── */
+#hint{position:fixed;inset:0;z-index:45;display:none;pointer-events:none;color:#fff;text-align:center}
+#hint.on{display:flex;animation:fpfade .3s ease both}
+#hint.out{opacity:0;transition:opacity .3s}
+#hint>div{flex:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+  background:rgba(0,0,0,.6);padding:1rem}
+#hint>div:nth-child(2){flex:1;background:rgba(0,0,0,.38);border:dashed rgba(255,255,255,.28);border-width:0 1px}
+#hint b{font-size:1.05rem;font-weight:600}
+#hint span{font-size:.84rem;line-height:1.4;color:rgba(255,255,255,.75);max-width:22ch}
+@media(prefers-reduced-motion:reduce){#hint.on{animation:none}}
+
+/* ── Toque (iPad/iPhone): alvos de 44 px nas barras ── */
 @media(pointer:coarse){
-  .tbtn{padding:.5rem .65rem;font-size:.85rem}
-  .back{padding:.5rem .6rem}
-  .nvbtn{padding:.6rem 1.1rem;font-size:1.1rem}
-  .prog-row{height:40px}
+  .back,.tbtn,.nvbtn{height:44px}
+  .tbtn,.nvbtn{width:44px}
+  #top-title{line-height:44px}
+  #bright-row{height:44px}
   #prog-track{height:6px}
   #prog-thumb{width:18px;height:18px}
 }
@@ -196,18 +207,18 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 
 <div id="dl">
   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-  <div style="font-size:1rem;font-weight:600">Carregando...</div>
+  <div style="font-size:1rem;font-weight:600">Abrindo…</div>
   <div id="dl-name" style="font-size:.82rem;color:var(--dim);max-width:260px;line-height:1.5"></div>
   <div class="dlbar-w"><div class="dlbar"></div></div>
 </div>
 
 <div id="zoom-ind">100%</div>
-<div id="page-ind">1 / —</div>
+<div id="page-ind"></div>
 <div id="resume" role="status"><span id="resume-t"></span><button type="button" onclick="resumeFromStart()">Do início</button></div>
 
 <div id="stage">
   <div id="zoom-wrap">
-    <div id="spin"><div class="ring"></div><span>Carregando...</span></div>
+    <div id="spin"><div class="ring"></div><span>Carregando…</span></div>
     <img id="img-a" class="pimg" src="" alt="" draggable="false">
     <img id="img-b" class="pimg" src="" alt="" draggable="false" style="display:none">
   </div>
@@ -219,63 +230,52 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 
 <!-- Top bar -->
 <div id="top">
-  <button class="back" onclick="goBack()">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <path d="m15 18-6-6 6-6"/></svg>Biblioteca
-  </button>
+  <button class="back" onclick="goBack()" title="Voltar (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
   <span id="top-title">—</span>
-  <button id="btn-manga" class="tbtn" onclick="toggleManga()" title="Modo Manga (D→E)" aria-label="Modo manga (direita→esquerda)">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-  </button>
-  <button id="btn-double" class="tbtn" onclick="toggleDouble()" title="Dupla página (D)" aria-label="Página dupla">⧉</button>
-  <button id="btn-fs" class="tbtn" onclick="toggleFS()" title="Tela cheia (T)" aria-label="Tela cheia">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-  </button>
-  <button id="btn-bright" class="tbtn" onclick="toggleBright()" title="Brilho" aria-label="Brilho e contraste"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button>
-  <button id="btn-zoom-reset" class="tbtn" onclick="resetZoom()" title="Reset zoom (0)" aria-label="Repor zoom" style="display:none">⤢</button>
+  <button id="btn-zoom-reset" class="tbtn" onclick="resetZoom()" title="Tirar o zoom (0)" aria-label="Tirar o zoom" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button>
+  <button id="btn-manga" class="tbtn" onclick="toggleManga()" title="Modo mangá: ler da direita para a esquerda (M)" aria-label="Modo mangá (direita para a esquerda)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6"/><path d="M3 12h14"/><path d="M21 19V5"/></svg></button>
+  <button id="btn-double" class="tbtn" onclick="toggleDouble()" title="Página dupla (D)" aria-label="Página dupla"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button>
+  <button id="btn-bright" class="tbtn" onclick="toggleBright()" title="Brilho e contraste (B)" aria-label="Brilho e contraste"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button id="btn-fs" class="tbtn" onclick="toggleFS()" title="Tela cheia (T)" aria-label="Tela cheia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
 </div>
+
+<!-- Dica das zonas (1ª vez) -->
+<div id="hint" aria-hidden="true"><div><b></b></div><div><b>Controles</b><span></span></div><div><b></b></div></div>
 
 <!-- Bottom bar -->
 <div id="bot">
-  <div class="prog-row">
-    <span class="plabel" id="p-cur">1</span>
-    <div id="prog-hit" role="slider" aria-label="Página" aria-valuemin="1">
-      <div id="prog-track">
-        <div id="prog-fill" style="width:0%"></div>
-        <div id="prog-thumb" style="left:0%"></div>
-      </div>
-      <div id="prog-tip"></div>
-    </div>
-    <span class="plabel" id="p-tot">—</span>
-  </div>
   <div id="bright-row">
     <span class="blabel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
     <input type="range" id="brightness" min="30" max="200" value="100" oninput="applyFilters()">
     <span class="blabel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"/></svg></span>
     <input type="range" id="contrast" min="50" max="200" value="100" oninput="applyFilters()">
   </div>
-  <div class="nav-row">
-    <button class="nvbtn" id="btn-prev" onclick="prevPage()" aria-label="Página anterior">‹</button>
-    <span id="page-ctr"><span id="p-n">—</span><span class="tot"> / —</span></span>
-    <button class="nvbtn" id="btn-next" onclick="nextPage()" aria-label="Próxima página">›</button>
+  <div class="prog-row">
+    <button class="nvbtn" id="btn-prev" onclick="navBtn(-1)" aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div id="prog-hit" role="slider" aria-label="Página" aria-valuemin="1">
+      <div id="prog-track">
+        <div id="prog-fill" style="width:0%"></div>
+        <div id="prog-thumb" style="left:0%"></div>
+      </div>
+      <div id="prog-tip"><div id="prog-pvw"><img id="prog-pv" alt=""></div><span id="prog-tn"></span></div>
+    </div>
+    <span id="page-ctr"><span id="p-n">—</span><span class="tot"> de —</span></span>
+    <button class="nvbtn" id="btn-next" onclick="navBtn(1)" aria-label="Próxima página"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
 </div>
 
 <!-- Finish popup -->
 <div id="fp">
   <div class="fp-box">
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:.6rem"><circle cx="12" cy="8" r="6"/><polyline points="8.5 13.5 7 22 12 19 17 22 15.5 13.5"/></svg>
-    <div style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.4rem">Fim da HQ!</div>
-    <div id="fp-title" style="font-size:.82rem;color:var(--dim)"></div>
-    <div class="fp-rate-lbl">Sua nota</div>
+    <div class="fp-k">Você terminou</div>
+    <div id="fp-title"></div>
     <div class="fp-stars" id="fp-stars"></div>
+    <div class="fp-rate-lbl">Dê uma nota, se quiser</div>
     <div class="fp-nxt" id="fp-nxt" style="display:none"></div>
     <div class="fp-btns">
-      <button class="fp-btn fp-yes" onclick="markFinished()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Marcar como Lida</button>
-      <button class="fp-btn fp-yes" id="fp-next-btn" style="display:none" onclick="finishAndNext()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>Lida → próximo</button>
-      <button class="fp-btn fp-no" onclick="closeFP()">Continuar</button>
+      <button class="fp-btn fp-yes" id="fp-next-btn" style="display:none" onclick="finishAndNext()">Ler a próxima</button>
+      <button class="fp-btn fp-yes" id="fp-done-btn" onclick="markFinished()">Concluir e voltar</button>
+      <button class="fp-btn fp-link" onclick="closeFP()">Ainda não terminei</button>
     </div>
   </div>
 </div>
@@ -323,7 +323,7 @@ async function init(){
   // Offline sem download: o info não veio nem da rede nem do cache.
   if(!totalPages){
     document.getElementById('spin').querySelector('span').textContent=
-      'Sem conexão com o servidor — esta HQ não está baixada neste aparelho.';
+      'Sem conexão com o servidor, e esta HQ não está baixada neste aparelho.';
     return;
   }
 
@@ -338,6 +338,7 @@ async function init(){
 
   showPage(currentPage);
   schedHide();
+  showHint();
   if(currentPage>0)showResume(currentPage);
   findNext();   // resolve o próximo capítulo em segundo plano (para o popup de fim)
 }
@@ -385,7 +386,7 @@ function showPage(n,instant){
     for(let i=1;i<=4;i++)preload(n+i);preload(n-1);
     pageCache.forEach((url,k)=>{if(url&&Math.abs(k-n)>8){URL.revokeObjectURL(url);pageCache.delete(k)}});
   };
-  L.onerror=()=>{imgA.classList.remove('fading');spin.classList.remove('off');spin.querySelector('span').textContent='Erro ao carregar página';};
+  L.onerror=()=>{imgA.classList.remove('fading');spin.classList.remove('off');spin.querySelector('span').textContent='Não deu para carregar esta página.';};
   L.src=url;
 }
 
@@ -419,11 +420,14 @@ function saveProgress(n){
 function updateUI(){
   const step=doubleMode?2:1;
   document.getElementById('p-n').textContent=currentPage+1;
-  document.querySelector('#page-ctr .tot').textContent=` / ${totalPages}`;
-  document.getElementById('p-cur').textContent=currentPage+1;
-  document.getElementById('p-tot').textContent=totalPages;
-  document.getElementById('btn-prev').disabled=currentPage===0;
-  document.getElementById('btn-next').disabled=currentPage>=totalPages-step;
+  document.querySelector('#page-ctr .tot').textContent=` de ${totalPages}`;
+  // os botões são posicionais (esquerda/direita): no mangá, a esquerda avança
+  const atS=currentPage===0,atE=currentPage>=totalPages-step;
+  const bl=document.getElementById('btn-prev'),br=document.getElementById('btn-next');
+  // avançar nunca desliga: na última página ele abre o aviso de fim
+  bl.disabled=!mangaMode&&atS;br.disabled=mangaMode&&atS;
+  bl.setAttribute('aria-label',mangaMode?'Próxima página':'Página anterior');
+  br.setAttribute('aria-label',mangaMode?'Página anterior':'Próxima página');
   document.querySelector('.prog-row').classList.toggle('rtl',mangaMode);
   setProg(currentPage);
 }
@@ -455,7 +459,8 @@ function goBack(){window.location.href='/'}
 // Arrastar só move o indicador (balão com o nº da página); a página carrega UMA
 // vez, ao soltar — carregar cada página do caminho travaria o leitor. Enquanto
 // arrasta, as barras não se escondem sozinhas.
-let seekTarget=-1;
+let seekTarget=-1,_pvT=null;
+function navBtn(side){((side>0)!==mangaMode)?nextPage():prevPage()}
 const progHit=document.getElementById('prog-hit');
 function pageAt(clientX){
   const r=document.getElementById('prog-track').getBoundingClientRect();
@@ -465,10 +470,15 @@ function pageAt(clientX){
 }
 function scrubTo(n){
   seekTarget=n;setProg(n);
-  document.getElementById('p-cur').textContent=n+1;
   document.getElementById('p-n').textContent=n+1;
   const tip=document.getElementById('prog-tip'),tr=document.getElementById('prog-track');
-  tip.textContent=`${n+1} / ${totalPages}`;
+  document.getElementById('prog-tn').textContent=n+1;
+  // miniatura: só quando o dedo/mouse para um instante (na hora, se a página já está na memória)
+  const pv=document.getElementById('prog-pv');
+  if(pv.dataset.n!==String(n)){
+    clearTimeout(_pvT);pv.classList.remove('ok');
+    _pvT=setTimeout(()=>{pv.dataset.n=n;pv.onload=()=>pv.classList.add('ok');pv.src=pageSrc(n);},pageCache.get(n)?0:140);
+  }
   // balão acompanha a bolinha, mas sem sair da tela nas pontas
   const r=tr.getBoundingClientRect(),pct=totalPages>1?n/(totalPages-1):0;
   const x=(mangaMode?1-pct:pct)*r.width,half=tip.offsetWidth/2;
@@ -485,7 +495,7 @@ progHit.addEventListener('pointermove',e=>{
 });
 function endSeek(commit){
   if(!progHit.classList.contains('drag'))return;
-  progHit.classList.remove('drag');schedHide();
+  progHit.classList.remove('drag');schedHide();clearTimeout(_pvT);
   const n=seekTarget;seekTarget=-1;
   if(commit&&n>=0&&n!==currentPage)showPage(n);
   else updateUI();                       // cancelado: volta ao indicador da página atual
@@ -505,7 +515,7 @@ let pageIndTimer=null;
 function flashPageInd(){
   if(barsOn)return;                      // barra inferior já mostra a posição
   const el=document.getElementById('page-ind');
-  el.textContent=`${currentPage+1} / ${totalPages}`;
+  el.textContent=`${currentPage+1} de ${totalPages}`;
   el.classList.add('show');
   clearTimeout(pageIndTimer);
   pageIndTimer=setTimeout(()=>el.classList.remove('show'),900);
@@ -570,11 +580,12 @@ async function rateFP(v){
 function showFP(){
   document.getElementById('fp-title').textContent=comic.name.replace(/\.[^.]+$/,'');
   const nn=document.getElementById('fp-nxt');
-  document.getElementById('fp-next-btn').style.display=nextComic?'inline-flex':'none';
+  document.getElementById('fp-next-btn').style.display=nextComic?'':'none';
+  document.getElementById('fp-done-btn').className='fp-btn '+(nextComic?'fp-no':'fp-yes');
   if(nextComic){
     nn.style.display='block';
     nn.className='fp-nc';
-    nn.innerHTML=`<img alt="" src="/api/comics/${encodeURIComponent(nextComic.id)}/cover" onerror="this.style.visibility='hidden'"><div><span>A SEGUIR</span><b></b></div>`;
+    nn.innerHTML=`<img alt="" src="/api/comics/${encodeURIComponent(nextComic.id)}/cover" onerror="this.style.visibility='hidden'"><div><span>A seguir</span><b></b></div>`;
     nn.querySelector('b').textContent=nextComic.name.replace(/\.[^.]+$/,'');
   }else nn.style.display='none';
   fpStars=0;renderFpStars();
@@ -592,11 +603,11 @@ async function markFinished(){
 }
 
 // ── Zoom ──────────────────────────────────────────────────────────────────────
-function setZoom(z,cx,cy){
+function setZoom(z,cx,cy,soft){
   const prev=zoom;
-  zoom=Math.max(1,Math.min(5,z));
+  zoom=soft?(z<1?Math.max(.82,1-(1-z)*.45):z>5?Math.min(5.6,5+(z-5)*.3):z):Math.max(1,Math.min(5,z));
   isZoomed=zoom>1;
-  document.getElementById('btn-zoom-reset').style.display=isZoomed?'block':'none';
+  document.getElementById('btn-zoom-reset').style.display=isZoomed?'':'none';
 
   if(!isZoomed){panX=0;panY=0;}
   else if(cx!==undefined&&cy!==undefined){
@@ -606,15 +617,27 @@ function setZoom(z,cx,cy){
     panX=(panX-(cx-w/2))*(scale-1)+panX;
     panY=(panY-(cy-h/2))*(scale-1)+panY;
   }
-  clampPan();applyTransform();showZoomInd();
+  clampPan(soft);applyTransform();showZoomInd();
 }
 
-function clampPan(){
+function clampPan(soft){
   if(zoom<=1){panX=0;panY=0;return}
   const maxX=(zoom-1)*window.innerWidth/2;
   const maxY=(zoom-1)*window.innerHeight/2;
-  panX=Math.max(-maxX,Math.min(maxX,panX));
-  panY=Math.max(-maxY,Math.min(maxY,panY));
+  const lim=(v,m)=>{const o=Math.abs(v)-m;return o<=0?v:Math.sign(v)*(m+(soft?Math.min(90,o*.3):0))};
+  panX=lim(panX,maxX);panY=lim(panY,maxY);
+}
+// Soltou o gesto fora do limite (zoom < 100%, > 500% ou página arrastada além da borda): volta com mola
+let _snapT=null;
+function snapBack(){
+  const z0=zoom,x0=panX,y0=panY;
+  zoom=Math.max(1,Math.min(5,zoom));isZoomed=zoom>1;clampPan();
+  if(z0===zoom&&x0===panX&&y0===panY)return;
+  const zw=document.getElementById('zoom-wrap');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)zw.style.transition='transform .28s cubic-bezier(.3,1.3,.5,1)';
+  applyTransform();
+  document.getElementById('btn-zoom-reset').style.display=isZoomed?'':'none';
+  clearTimeout(_snapT);_snapT=setTimeout(()=>{zw.style.transition=''},300);
 }
 
 function applyTransform(){
@@ -676,9 +699,10 @@ document.addEventListener('mousemove',e=>{
   if(Math.abs(e.clientX-dragStartX)>4||Math.abs(e.clientY-dragStartY)>4)_dragMoved=true;
   panX=dragPanX+(e.clientX-dragStartX);
   panY=dragPanY+(e.clientY-dragStartY);
-  clampPan();applyTransform();
+  clampPan(true);applyTransform();
 });
 document.addEventListener('mouseup',()=>{
+  if(dragActive)snapBack();
   dragActive=false;
   document.getElementById('zoom-wrap').style.cursor=isZoomed?'grab':'default';
 });
@@ -800,7 +824,7 @@ document.getElementById('stage').addEventListener('touchmove',e=>{
                        e.touches[1].clientY-e.touches[0].clientY);
     const cx=(e.touches[0].clientX+e.touches[1].clientX)/2;
     const cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
-    setZoom(pinchStartZoom*(d/pinchStartDist),cx,cy);
+    setZoom(pinchStartZoom*(d/pinchStartDist),cx,cy,true);
   } else if(swipe&&swipe.w&&!isZoomed&&e.touches.length===1&&swipe.t0ms){
     const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
     if(!swipe.on){
@@ -812,13 +836,14 @@ document.getElementById('stage').addEventListener('touchmove',e=>{
     const t=e.touches[0];
     panX=dragPanX+(t.clientX-dragStartX);
     panY=dragPanY+(t.clientY-dragStartY);
-    clampPan();applyTransform();
+    clampPan(true);applyTransform();
   }
 },{passive:true});
 
 document.getElementById('stage').addEventListener('touchend',e=>{
   _lastTouch=Date.now();
-  if(pinchActive){pinchActive=false;if(swipe&&swipe.t0ms)swipe=null;return}
+  if(pinchActive){pinchActive=false;snapBack();if(swipe&&swipe.t0ms)swipe=null;return}
+  if(dragActive)snapBack();
   dragActive=false;
 
   const t=e.changedTouches[0];
@@ -848,6 +873,19 @@ document.getElementById('stage').addEventListener('touchend',e=>{
     else{toggleBars();}
   }
 },{passive:true});
+
+// ── Dica das zonas: uma vez por aparelho, some no primeiro toque ou em 3 s ──
+function showHint(){
+  try{if(localStorage.getItem('cs_reader_hint'))return;localStorage.setItem('cs_reader_hint','1')}catch{return}
+  const h=document.getElementById('hint'),tap=matchMedia('(pointer:coarse)').matches?'Toque':'Clique';
+  h.children[0].querySelector('b').textContent=mangaMode?'Avançar':'Voltar';
+  h.children[2].querySelector('b').textContent=mangaMode?'Voltar':'Avançar';
+  h.querySelector('span').textContent=tap+' no centro para mostrar ou esconder';
+  h.classList.add('on');
+  const off=()=>{clearTimeout(t);removeEventListener('pointerdown',off,true);
+    h.classList.add('out');setTimeout(()=>h.classList.remove('on','out'),320);};
+  const t=setTimeout(off,3200);addEventListener('pointerdown',off,true);
+}
 
 // ── Bars ──────────────────────────────────────────────────────────────────────
 function toggleBars(){
