@@ -33,14 +33,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Ka
   justify-content:center;gap:.75rem;color:var(--dim);font-size:.83rem;
   z-index:10;pointer-events:none;transition:opacity .2s}
 #spin.off{opacity:0}
-.ring{width:34px;height:34px;border:2px solid #222;border-top-color:var(--accent);
+.ring{width:34px;height:34px;border:2px solid #262D38;border-top-color:var(--accent);
   border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── Top bar ── */
 #top{position:fixed;top:0;left:0;right:0;z-index:50;
-  background:rgba(0,0,0,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid #1c1c1c;height:48px;display:flex;align-items:center;
+  background:rgba(10,12,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid #1F2530;height:48px;display:flex;align-items:center;
   padding:0 .75rem;padding-top:env(safe-area-inset-top);gap:.4rem;
   transition:transform .25s,opacity .25s}
 #top.off{transform:translateY(-100%);opacity:0}
@@ -50,18 +50,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Ka
 @media(hover:hover){.back:hover{color:var(--text)}}
 #top-title{flex:1;font-size:.78rem;color:var(--dim);overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.tbtn{background:none;border:1px solid #2a2a2a;color:var(--dim);cursor:pointer;
+.tbtn{background:none;border:1px solid #2A313D;color:var(--dim);cursor:pointer;
   padding:.3rem .5rem;border-radius:6px;font-size:.75rem;transition:color .15s,border-color .15s;
   font-family:'Karla',sans-serif;white-space:nowrap}
 /* Estado ativo ≠ hover: no iPad o :hover "gruda" após o toque e fazia os
    toggles (manga/dupla) parecerem sempre marcados. Hover só onde há rato. */
-.tbtn.on{color:var(--accent);border-color:var(--accent-dim,#b89a30);background:rgba(227,100,59,.14)}
-@media(hover:hover){.tbtn:hover{color:var(--accent);border-color:var(--accent-dim,#b89a30)}}
+.tbtn.on{color:var(--accent);border-color:var(--accent-dim,#C9512D);background:rgba(227,100,59,.14)}
+@media(hover:hover){.tbtn:hover{color:var(--accent);border-color:var(--accent-dim,#C9512D)}}
 
 /* ── Bottom bar ── */
 #bot{position:fixed;bottom:0;left:0;right:0;z-index:50;
-  background:rgba(0,0,0,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-top:1px solid #1c1c1c;padding:0 .75rem;
+  background:rgba(10,12,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid #1F2530;padding:0 .75rem;
   padding-bottom:env(safe-area-inset-bottom);
   transition:transform .25s,opacity .25s}
 #bot.off{transform:translateY(100%);opacity:0}
@@ -71,7 +71,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Ka
 /* Barra arrastável: a área de toque (#prog-hit) é bem maior que o traço fino */
 #prog-hit{flex:1;position:relative;align-self:stretch;display:flex;align-items:center;
   cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
-#prog-track{flex:1;height:4px;background:#222;border-radius:2px;position:relative;
+#prog-track{flex:1;height:4px;background:#262D38;border-radius:2px;position:relative;
   display:flex;transition:height .12s}
 #prog-fill{height:100%;background:var(--accent);border-radius:2px;pointer-events:none;transition:width .2s}
 #prog-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;
@@ -101,10 +101,10 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 /* Nav row */
 .nav-row{display:flex;align-items:center;justify-content:center;gap:.4rem;
   height:52px}
-.nvbtn{background:#1a1a1a;border:1px solid #2a2a2a;color:var(--text);cursor:pointer;
+.nvbtn{background:#171B22;border:1px solid #2A313D;color:var(--text);cursor:pointer;
   padding:.45rem .75rem;border-radius:7px;font-size:1rem;line-height:1;
   transition:background .12s}
-@media(hover:hover){.nvbtn:hover:not(:disabled){background:#2a2a2a}}
+@media(hover:hover){.nvbtn:hover:not(:disabled){background:#2A313D}}
 .nvbtn:disabled{opacity:.25;cursor:default}
 #page-ctr{font-size:.85rem;color:var(--text);min-width:72px;text-align:center}
 #page-ctr .tot{color:var(--dim)}
@@ -125,7 +125,7 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 
 /* ── Estrelas no popup de fim ── */
 .fp-stars{display:flex;gap:.2rem;justify-content:center;margin-top:.9rem}
-.fp-star{background:none;border:none;font-size:1.7rem;line-height:1;color:#333;
+.fp-star{background:none;border:none;font-size:1.7rem;line-height:1;color:#3A4352;
   cursor:pointer;padding:.05rem .15rem;transition:color .12s,transform .12s}
 .fp-star.on{color:#D9A44A}
 @media(hover:hover){.fp-star:hover{transform:scale(1.15)}}
@@ -139,7 +139,7 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:1.25rem;z-index:100;color:var(--text);text-align:center;padding:2rem;transition:opacity .3s}
 #dl.off{opacity:0;pointer-events:none}
-.dlbar-w{width:220px;height:4px;background:#222;border-radius:2px;overflow:hidden}
+.dlbar-w{width:220px;height:4px;background:#262D38;border-radius:2px;overflow:hidden}
 .dlbar{height:100%;background:var(--accent);border-radius:2px;
   animation:dlp 1.5s ease-in-out infinite}
 @keyframes dlp{0%{width:0;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0;margin-left:100%}}
@@ -148,14 +148,14 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 #fp{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;
   align-items:center;justify-content:center;padding:1.5rem}
 #fp.on{display:flex}
-.fp-box{background:#1c1c1c;border:1px solid #2c2c2c;border-radius:14px;
+.fp-box{background:#1F2530;border:1px solid #2A313D;border-radius:14px;
   padding:1.75rem;max-width:300px;width:100%;text-align:center}
 .fp-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem}
 .fp-btn{border:none;border-radius:8px;padding:.6rem 1.1rem;font-family:'Karla',sans-serif;
   font-size:.88rem;font-weight:600;cursor:pointer;transition:opacity .15s;will-change:opacity}
 .fp-btn:hover{opacity:.85}
 .fp-yes{background:var(--accent);color:#111}
-.fp-no{background:#242424;color:var(--text);border:1px solid #333}
+.fp-no{background:#1F2530;color:var(--text);border:1px solid #3A4352}
 
 /* ── Popup de fim: entrada suave + cartão do próximo capítulo ── */
 #fp.on{animation:fpfade .22s ease both}
@@ -163,8 +163,8 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 @keyframes fpfade{from{opacity:0}}
 @keyframes fpin{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .fp-nc{display:flex;gap:.7rem;align-items:center;text-align:left;margin-top:1rem;padding:.55rem;
-  background:#141414;border:1px solid #2a2a2a;border-radius:10px}
-.fp-nc img{width:40px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#222}
+  background:#171B22;border:1px solid #2A313D;border-radius:10px}
+.fp-nc img{width:40px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#262D38}
 .fp-nc span{display:block;font-size:.62rem;font-weight:700;letter-spacing:.14em;color:var(--accent);margin-bottom:.2rem}
 .fp-nc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   font-size:.8rem;font-weight:600;color:var(--text);line-height:1.3}
@@ -172,13 +172,13 @@ input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
 /* ── "Retomando da pág. X" (some sozinho; botão volta ao início) ── */
 #resume{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));z-index:60;
   transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
-  display:flex;align-items:center;gap:.7rem;background:rgba(20,20,20,.92);border:1px solid #2c2c2c;
+  display:flex;align-items:center;gap:.7rem;background:rgba(23,27,34,.94);border:1px solid #2A313D;
   border-radius:24px;padding:.35rem .4rem .35rem .95rem;font-size:.8rem;color:var(--text);
   box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
 #resume.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#resume button{background:#2a2a2a;border:none;color:var(--text);border-radius:18px;cursor:pointer;
+#resume button{background:#2A313D;border:none;color:var(--text);border-radius:18px;cursor:pointer;
   padding:.4rem .8rem;font-family:'Karla',sans-serif;font-size:.76rem;font-weight:600}
-@media(hover:hover){#resume button:hover{background:#363636}}
+@media(hover:hover){#resume button:hover{background:#34404F}}
 @media(prefers-reduced-motion:reduce){#fp.on,#fp.on .fp-box{animation:none}}
 
 /* ── Toque (iPad/iPhone): alvos maiores nas barras ── */
