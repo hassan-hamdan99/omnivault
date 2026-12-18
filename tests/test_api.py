@@ -139,6 +139,8 @@ def test_progress_resume_and_finish(client, comics, H):
     st = client.get("/api/reading/state", headers=H).json()
     assert st["in_progress"][cid]["page"] == 2
     assert sum(st.get("daily", {}).values()) >= 2        # heatmap contou as páginas
+    day = next(iter(st["daily_items"].values()))          # e de qual HQ foram
+    assert day[cid] == {"name": "Volume 01.cbz", "pages": 2}
     client.post("/api/reading/finish", headers=H, json={"file_id": cid, "name": "Volume 01.cbz"})
     st = client.get("/api/reading/state", headers=H).json()
     assert cid in st["read"] and cid not in st["in_progress"]
@@ -180,7 +182,9 @@ def test_backup_roundtrip(client, H):
     client.post("/api/reading/import", headers=H, json={"in_progress": {}, "read": {}, "queue": []})
     assert client.get("/api/reading/state", headers=H).json()["read"] == {}
     client.post("/api/reading/import", headers=H, json=backup)
-    assert client.get("/api/reading/state", headers=H).json()["read"] == backup["read"]
+    after = client.get("/api/reading/state", headers=H).json()
+    assert after["read"] == backup["read"]
+    assert after.get("daily_items", {}) == backup.get("daily_items", {})
 
 
 # ── App / PWA ─────────────────────────────────────────────────────────────────

@@ -54,6 +54,7 @@ def replace_state(pid: str, data: dict) -> dict:
         "lists":       data.get("lists", {})       if isinstance(data.get("lists"), dict) else {},
         "ratings":     data.get("ratings", {})     if isinstance(data.get("ratings"), dict) else {},
         "daily":       data.get("daily", {})       if isinstance(data.get("daily"), dict) else {},
+        "daily_items": data.get("daily_items", {}) if isinstance(data.get("daily_items"), dict) else {},
     }
     _save(pid, clean)
     return clean
@@ -77,6 +78,10 @@ def update_progress(pid: str, file_id: str, name: str, page: int, pages: int):
         day = time.strftime("%Y-%m-%d")
         daily = state.setdefault("daily", {})
         daily[day] = int(daily.get(day, 0)) + delta
+        # Mesmo rastro, por HQ: {dia: {file_id: {name, pages}}} (painel do dia na Atividade)
+        items = state.setdefault("daily_items", {}).setdefault(day, {})
+        it = items.get(file_id) or {}
+        items[file_id] = {"name": name, "pages": int(it.get("pages", 0)) + delta}
     state["in_progress"][file_id] = {
         "name": name, "page": page, "pages": pages, "ts": int(time.time())
     }

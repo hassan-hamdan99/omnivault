@@ -461,6 +461,8 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .hd-list{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
 .hd-list .hmini .p.done{color:var(--success)}
 .hd-more{align-self:center;font-size:.8rem;color:var(--mt)}
+.hd-list .hmini .p{font-variant-numeric:tabular-nums}
+.hd-note{font-size:.76rem;color:var(--mt);margin-top:.7rem}
 .hm-wrap{min-width:0;flex:0 1 auto;width:100%}
 .act-side{flex:1 1 0;min-width:0;border-left:1px solid var(--bd);padding-left:1.4rem;align-self:stretch}
 .act-side h3{font-size:.76rem;font-weight:600;color:var(--mt);margin:0 0 .5rem}
@@ -2085,22 +2087,32 @@ function _actDay(k){
   if(!k){el.hidden=true;el.classList.remove('in');el.innerHTML='';return;}
   const[y,m,dd]=k.split('-').map(Number),d=new Date(y,m-1,dd);
   const p=(_act.state.daily||{})[k]||0,fin=_act.finItems[k]||[];
-  const prog=Object.entries(_act.state.in_progress||{}).filter(([id,v])=>v&&v.ts&&_actKey(new Date(v.ts*1000))===k);
+  // Páginas por HQ no dia (o servidor grava em daily_items; dias antigos só têm o total)
+  const by=(_act.state.daily_items||{})[k]||{};
+  const list=Object.entries(by).map(([id,v])=>({id,name:(v&&v.name)||'',pages:(v&&+v.pages)||0,done:false}));
+  fin.forEach(f=>{const it=list.find(x=>x.id===f.id);if(it)it.done=true;else list.push({id:f.id,name:f.name,pages:0,done:true});});
+  // sem registro por HQ: ao menos a que ficou parada neste dia
+  if(!Object.keys(by).length)Object.entries(_act.state.in_progress||{}).forEach(([id,v])=>{
+    if(v&&v.ts&&_actKey(new Date(v.ts*1000))===k&&!list.some(x=>x.id===id))list.push({id,name:v.name||'',pages:0,done:false,open:true});});
+  list.sort((a,b)=>b.pages-a.pages);
+  const known=list.reduce((s,x)=>s+x.pages,0);
   let date=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   date=date.charAt(0).toUpperCase()+date.slice(1);
-  const sum=!p&&!fin.length&&!prog.length?'Sem leitura neste dia.':
-    [p?`${p.toLocaleString('pt-BR')} página${p!==1?'s':''}`:'',
-     fin.length?`${fin.length} HQ${fin.length>1?'s':''} concluída${fin.length>1?'s':''}`:''].filter(Boolean).join(' · ')||'Leitura em andamento';
-  const row=(id,name,sub,cls)=>{const t=_actName(name);
-    return `<div class="hmini" data-act="open" data-id="${ea(id)}" data-name="${ea(name)}" title="${ea(name)}" role="button" tabindex="0">
-      <div class="hmini-cov"><div class="cph sh"></div><img data-cover="/api/comics/${encodeURIComponent(id)}/cover" alt="${ea(t)}"></div>
-      <div style="min-width:0"><div class="t">${esc(t)}</div><div class="p${cls}">${sub}</div></div></div>`;};
-  const rows=fin.map(f=>row(f.id,f.name,'Concluída',' done')).concat(prog.map(([id,v])=>
-    row(id,v.name||'',`Em andamento · ${Math.round((v.page/Math.max(v.pages-1,1))*100)}%`,'')));
+  const pg=n=>`${n.toLocaleString('pt-BR')} página${n!==1?'s':''}`;
+  const sum=!p&&!list.length?'Sem leitura neste dia.':
+    [p?pg(p):'',list.length?`${list.length} HQ${list.length>1?'s':''}`:'',
+     fin.length?`${fin.length} concluída${fin.length>1?'s':''}`:''].filter(Boolean).join(' · ');
+  const rows=list.map(x=>{const t=_actName(x.name);
+    const sub=[x.pages?pg(x.pages):'',x.done?'Concluída':x.open?'Em andamento':''].filter(Boolean).join(' · ');
+    return `<div class="hmini" data-act="open" data-id="${ea(x.id)}" data-name="${ea(x.name)}" title="${ea(x.name)}" role="button" tabindex="0">
+      <div class="hmini-cov"><div class="cph sh"></div><img data-cover="/api/comics/${encodeURIComponent(x.id)}/cover" alt="${ea(t)}"></div>
+      <div style="min-width:0"><div class="t">${esc(t)}</div><div class="p${x.done?' done':''}">${sub}</div></div></div>`;});
+  // total do dia maior que a soma por HQ = leitura de antes de existir o registro por HQ
+  const note=p>known?`<div class="hd-note">${known?`Outras ${pg(p-known)} deste dia não têm registro por HQ`:'Deste dia só ficou registrado o total de páginas'}: o detalhe por HQ vale para leituras feitas a partir desta versão.</div>`:'';
   const MAX=12;
   el.innerHTML=`<div class="hd-head"><div><b class="hd-date">${esc(date)}</b><span class="hd-sum">${sum}</span></div>
     <button type="button" class="hd-x" aria-label="Fechar o dia" title="Fechar">${ic('x',16)}</button></div>`+
-    (rows.length?`<div class="hd-list">${rows.slice(0,MAX).join('')}${rows.length>MAX?`<span class="hd-more">e mais ${rows.length-MAX}</span>`:''}</div>`:'');
+    (rows.length?`<div class="hd-list">${rows.slice(0,MAX).join('')}${rows.length>MAX?`<span class="hd-more">e mais ${rows.length-MAX}</span>`:''}</div>`:'')+note;
   el.hidden=false;loadCovers(el);
   el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   const r=el.getBoundingClientRect();
@@ -3679,7 +3691,8 @@ const HELP=[
   <p>No fim da tela <b>Início</b>, o quadro <b>Atividade de leitura</b> mostra um quadradinho por dia: quanto mais
   claro, mais você leu. Escolha o período no canto do quadro (<b>30 dias</b>, <b>3 meses</b>, <b>12 meses</b> ou um ano):
   os números acima da grade passam a valer só para ele. Passe o mouse num dia para ver o resumo; <b>clique ou toque</b>
-  nele para abrir o que foi lido: as HQs daquele dia aparecem com capa e abrem direto dali. Clicar no mesmo dia fecha.</p>
+  nele para abrir o que foi lido: cada HQ daquele dia aparece com capa e com <b>quantas páginas você leu dela</b>, e abre direto
+  dali. Clicar no mesmo dia fecha. (Em dias anteriores a esta versão só existe o total de páginas do dia.)</p>
   <div class="hlp-note">O botão <b>Desligar</b> (ícone de liga/desliga no canto do topo; também em Configurações → Servidor) encerra o servidor: todos os aparelhos param de
   funcionar até você abrir o Omnivault de novo no PC.</div>`},
  {k:'lib',t:'Biblioteca',h:`
