@@ -1015,6 +1015,8 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .dlg-btn.primary:hover{background:var(--ach)}
 .dlg-btn.danger{background:var(--err);color:#fff}
 .dlg-btn.danger:hover{opacity:.88}
+.dlg-btn.dquiet{background:none;color:var(--err);padding:0 .7rem}
+.dlg-btn.dquiet:hover{background:rgba(226,85,85,.12)}
 .dlg-btn.ghost{background:var(--sf);border:1px solid var(--bd);color:var(--tx)}
 .dlg-btn.ghost:hover{border-color:var(--mt)}
 .dlg-list{display:flex;flex-direction:column;gap:.3rem;max-height:50vh;overflow-y:auto;margin:.2rem 0 .3rem}
@@ -1060,7 +1062,7 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
   .pf-tile:hover .pf-name{color:var(--tx)}
 }
 .pf-add .pf-av{display:flex;align-items:center;justify-content:center;
-  border:2px dashed var(--bd);color:var(--mt)}
+  border:1.5px dashed var(--bd);color:var(--mt)}
 .pf-edit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
   background:rgba(15,17,21,.55);color:#fff}
 .pf.manage .pf-edit{display:flex}
@@ -1348,7 +1350,7 @@ body{-webkit-tap-highlight-color:transparent}
   <span class="pfe-lbl">Ou escolha um avatar</span>
   <div class="pfe-presets" id="pfe-presets"></div>
   <div class="dlg-actions">
-    <button class="dlg-btn danger" id="pfe-del" onclick="deleteProf()" style="margin-right:auto">Excluir</button>
+    <button class="dlg-btn dquiet" id="pfe-del" onclick="deleteProf()" style="margin-right:auto">Excluir perfil</button>
     <button class="dlg-btn ghost" onclick="closeProfEditor()">Cancelar</button>
     <button class="dlg-btn primary" id="pfe-save" onclick="saveProf()">Salvar</button>
   </div>
@@ -3524,7 +3526,7 @@ const HELP=[
   claro, mais você leu. Escolha o período no canto do quadro (<b>30 dias</b>, <b>3 meses</b>, <b>12 meses</b> ou um ano):
   os números acima da grade passam a valer só para ele. Passe o mouse ou toque num dia para ver as páginas e as HQs
   concluídas; tocar de novo solta o dia.</p>
-  <div class="hlp-note">O botão vermelho <b>Desligar</b> no topo encerra o servidor: todos os aparelhos param de
+  <div class="hlp-note">O botão <b>Desligar</b> (ícone de liga/desliga no canto do topo; também em Configurações → Servidor) encerra o servidor: todos os aparelhos param de
   funcionar até você abrir o Omnivault de novo no PC.</div>`},
  {k:'lib',t:'Biblioteca',h:`
   <h4>Navegar</h4>
@@ -3610,7 +3612,7 @@ const HELP=[
    <li>Para virar “app”: no Safari, <b>Compartilhar → Adicionar à Tela de Início</b>. No Android, menu do Chrome → <b>Instalar app</b>.</li>
   </ul>
   <h4>Ler sem internet (Baixadas)</h4>
-  <p>Pelo menu da HQ, <b>Baixar no aparelho</b> guarda a HQ no próprio aparelho. Em <b>Configurações</b> dá para baixar a
+  <p>Pelo menu da HQ, <b>Baixar neste aparelho</b> guarda a HQ no próprio aparelho. Em <b>Configurações</b> dá para baixar a
   fila automaticamente.</p>
   <div class="hlp-note">O navegador só permite downloads em conexão segura (https ou o próprio PC, em localhost).
   Abrindo pelo endereço da rede (http://IP…), como no iPad, o download fica indisponível. É uma limitação do
@@ -3621,8 +3623,9 @@ const HELP=[
  {k:'set',t:'Configurações',h:`
   <table class="hlp-tbl">
    <tr><td>Google Drive</td><td>Conectar ou desconectar a conta (no PC). Sem credencial ainda, <b>Conectar</b> abre uma página para enviar o JSON baixado do Google Cloud. O acesso é <b>somente leitura</b>: o Omnivault nunca altera seus arquivos.</td></tr>
-   <tr><td>Cache</td><td>Mostra o espaço usado pelas HQs do Drive baixadas no PC. <b>Limpar</b> libera espaço; elas são baixadas de novo quando você abrir.</td></tr>
-   <tr><td>Pré-gerar capas</td><td>Prepara as capas com antecedência para a navegação ficar mais rápida.</td></tr>
+   <tr><td>Neste aparelho</td><td>Baixar a fila automaticamente para ler sem rede (vale só para o aparelho em uso).</td></tr>
+   <tr><td>Armazenamento</td><td>Mostra o espaço usado pelas HQs do Drive baixadas no PC. Em <b>Avançado</b>: <b>Limpar cache</b> libera espaço (elas são baixadas de novo quando você abrir) e <b>Pré-gerar capas</b> prepara as capas com antecedência para a navegação ficar mais rápida.</td></tr>
+   <tr><td>Servidor</td><td><b>Desligar</b> encerra o Omnivault para todos os aparelhos.</td></tr>
    <tr><td>Backup</td><td><b>Exportar</b> salva progresso, fila e listas num arquivo .json. <b>Importar</b> restaura (substitui o estado atual do perfil).</td></tr></table>
   <h4>Atalhos no PC</h4>
   <p><kbd>?</kbd> abre esta ajuda · <kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> pesquisa · <kbd>Esc</kbd> fecha janelas.</p>`},
@@ -4042,7 +4045,7 @@ function renderPicker(){
       <span class="pf-av">${avHtml(p)}<span class="pf-edit">${ic('pencil',30)}</span></span>
       <span class="pf-name">${esc(p.name)}</span></button>`).join('')+`
     <button class="pf-tile pf-add" data-pf="__new">
-      <span class="pf-av">${ic('plus',40)}</span><span class="pf-name">Adicionar perfil</span></button>`;
+      <span class="pf-av">${ic('plus',28)}</span><span class="pf-name">Adicionar perfil</span></button>`;
 }
 document.getElementById('pf-grid').addEventListener('click',e=>{
   const t=e.target.closest('[data-pf]');if(!t)return;
@@ -4251,7 +4254,7 @@ function promptDialog({title='',placeholder='',value='',ok='Salvar'}={}){
 
 async function confirmShutdown(btn){
   if(!await confirmDialog('O servidor vai parar para todos os aparelhos (PC, iPad, celular) e o app fica sem resposta até ser ligado de novo.\nPara só trocar de perfil, use o botão de perfil na barra lateral.',{title:'Desligar o Omnivault?',ok:'Desligar',danger:true}))return;
-  if(btn){btn.textContent='Desligando...';btn.disabled=true;}
+  if(btn){btn.disabled=true;if(!btn.classList.contains('hic'))btn.textContent='Desligando…';}
   try{
     await fetch('/api/shutdown',{method:'POST'});
     document.body.innerHTML=`<div style="position:fixed;inset:0;background:var(--bg);
@@ -4259,7 +4262,7 @@ async function confirmShutdown(btn){
       gap:1rem;font-family:'Karla',sans-serif;color:#666">
       <img src="/emblem.png" style="width:56px;opacity:.4">
       <div style="font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--mt)">Omnivault desligado.</div>
-      <div style="font-size:.8rem">Podes fechar esta janela.</div>
+      <div style="font-size:.88rem;color:var(--mt)">Pode fechar esta janela. Para voltar a ler, abra o Omnivault no PC.</div>
     </div>`;
   }catch{}
 }
