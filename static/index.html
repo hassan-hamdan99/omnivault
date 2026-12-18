@@ -343,7 +343,7 @@ html{scrollbar-color:var(--bd) transparent;scrollbar-width:thin}
 .hban-bar div{height:100%;background:var(--ac);border-radius:3px}
 .hban-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--ac);color:#0F1115;border:none;
   font-family:'Karla',sans-serif;font-weight:600;font-size:.95rem;padding:0 1.3rem;min-height:44px;border-radius:var(--r-m);
-  cursor:pointer;transition:transform .15s,background .15s}
+  cursor:pointer;transition:transform .15s,background .15s,translate .2s var(--ease)}
 .hban-hero .hban-btn{pointer-events:none}
 @media(hover:hover){
   .hban-hero:hover .hban-cov{transform:translateY(-4px) scale(1.02)}
@@ -2394,6 +2394,22 @@ async function btnRun(btn,fn,{busy='Aguarde…',done='Pronto',fail='Não deu cer
   btn.classList.add(ok?'is-ok':'is-fail');
   setTimeout(()=>{btn.innerHTML=html;btn.disabled=false;btn.style.minWidth='';btn.classList.remove('is-ok','is-fail');delete btn.dataset.busy;},1400);
   return ok;
+}
+// "Continuar" do Início (a única ação principal da tela) é levemente atraído pelo cursor.
+// Só com mouse de precisão e sem "reduzir movimento"; usa a propriedade translate (compositor),
+// então não briga com o transform do :active.
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  let mb=null;
+  document.getElementById('view-home').addEventListener('pointermove',e=>{
+    const b=document.querySelector('#view-home .hban-btn');
+    if(mb&&mb!==b){mb.style.translate='';mb=null}
+    if(!b)return;
+    const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const dx=e.clientX-cx,dy=e.clientY-cy,near=Math.abs(dx)<r.width/2+32&&Math.abs(dy)<r.height/2+32;
+    if(near){b.style.translate=`${Math.max(-5,Math.min(5,dx*.12))}px ${Math.max(-4,Math.min(4,dy*.2))}px`;mb=b}
+    else if(mb){mb.style.translate='';mb=null}
+  },{passive:true});
+  document.getElementById('view-home').addEventListener('pointerleave',()=>{if(mb){mb.style.translate='';mb=null}});
 }
 // Densidade da grade, por aparelho
 function toggleDense(on){
